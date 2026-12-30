@@ -6,64 +6,70 @@ import android.widget.EditText;
 import android.widget.Toast;
 public class AdminLoginActivity extends BaseActivity
 {
-    private EditText adminNameEditText;
+    private EditText adminEmailEditText;
     private EditText adminPasswordEditText;
-    private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
+    private AuthManager authManager;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_login);
-        dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
-        adminNameEditText = findViewById(R.id.adminNameEditText);
+        authManager = new AuthManager();
+        adminEmailEditText = findViewById(R.id.adminNameEditText);
         adminPasswordEditText = findViewById(R.id.adminPasswordEditText);
         Button enterButton = findViewById(R.id.adminEnterButton);
         enterButton.setOnClickListener(v -> {
-            String name = adminNameEditText.getText().toString().trim();
-            String password = adminPasswordEditText.getText().toString().trim();
+            String email = adminEmailEditText.getText().toString().trim();
+            String password = adminPasswordEditText.getText().toString();
+            if (email.isEmpty() || password.isEmpty())
+            {
+                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
             enterButton.setEnabled(false);
-            firebaseManager.getAdminCredentials(new FirebaseManager.AdminCredentialsListener() {
+            authManager.signIn(email, password, new AuthManager.AuthListener()
+            {
                 @Override
-                public void onResult(String cloudName, String cloudPassword) {
-                    enterButton.setEnabled(true);
-                    boolean matches;
-                    if (cloudName != null && cloudPassword != null)
-                    {
-                        dataManager.updateAdminCredentials(cloudName, cloudPassword);
-                        matches = cloudName.equals(name) && cloudPassword.equals(password);
-                    }
-                    else
-                    {
-                        matches = dataManager.validateAdminLogin(name, password);
-                        if (matches)
-                        {
-                            firebaseManager.updateAdminCredentials(name, password);
-                        }
-                    }
-                    finishLogin(matches);
+                public void onSuccess()
+                {
+                    checkAdmin(enterButton);
                 }
                 @Override
-                public void onError()
+                public void onError(String message)
                 {
                     enterButton.setEnabled(true);
-                    finishLogin(dataManager.validateAdminLogin(name, password));
+                    Toast.makeText(AdminLoginActivity.this, message, Toast.LENGTH_SHORT).show();
                 }
             });
         });
     }
-    private void finishLogin(boolean success)
+    private void checkAdmin(Button enterButton)
     {
-        if (success)
+        firebaseManager.checkIsAdmin(authManager.getCurrentUid(), new FirebaseManager.AdminCheckListener()
         {
-            Intent intent = new Intent(AdminLoginActivity.this, AdminDashboardActivity.class);
-            startActivity(intent);
-            finish();
-        }
-        else
-        {
-            Toast.makeText(AdminLoginActivity.this, "Try again", Toast.LENGTH_SHORT).show();
-        }
+            @Override
+            public void onResult(boolean isAdmin)
+            {
+                enterButton.setEnabled(true);
+                if (!isAdmin)
+                {
+                    authManager.signOut();
+                    Toast.makeText(AdminLoginActivity.this, "This is not an admin account.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent intent = new Intent(AdminLoginActivity.this, AdminDashboardActivity.class);
+                startActivity(intent);
+                finish();
+            }
+            @Override
+            public void onError()
+            {
+                enterButton.setEnabled(true);
+                authManager.signOut();
+                Toast.makeText(AdminLoginActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

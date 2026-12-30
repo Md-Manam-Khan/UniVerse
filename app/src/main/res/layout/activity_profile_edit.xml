@@ -69,6 +69,20 @@
                 android:background="#FFFFFF"
                 android:minLines="5"
                 android:gravity="top" />
+
+            <EditText
+                android:id="@+id/currentPasswordEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Current Password"
+                android:textColorHint="#666666"
+                android:inputType="textPassword"
+                android:padding="16dp"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:background="#FFFFFF" />
         </LinearLayout>
     </ScrollView>
 

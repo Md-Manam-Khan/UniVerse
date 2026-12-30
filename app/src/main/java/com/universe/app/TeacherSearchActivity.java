@@ -29,7 +29,7 @@ public class TeacherSearchActivity extends BaseActivity
         currentUserProfileKey = getIntent().getStringExtra("currentUserProfileKey");
         if (currentUserName == null)
         {
-            currentUserName = "Student";
+            currentUserName = "Teacher";
         }
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
@@ -63,6 +63,7 @@ public class TeacherSearchActivity extends BaseActivity
         });
     }
     private void searchTeachers()
+    {
         firebaseManager.fetchAllProfiles(new FirebaseManager.ProfilesListener() {
             @Override
             public void onResult(List<Map<String, String>> profiles)

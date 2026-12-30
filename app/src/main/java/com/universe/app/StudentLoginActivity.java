@@ -4,14 +4,15 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
-import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 public class StudentLoginActivity extends BaseActivity
 {
-    private EditText studentNameEditText;
+    private EditText studentEmailEditText;
     private EditText studentPasswordEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
+    private AuthManager authManager;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -19,49 +20,69 @@ public class StudentLoginActivity extends BaseActivity
         setContentView(R.layout.activity_student_login);
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
-        studentNameEditText = findViewById(R.id.studentNameEditText);
+        authManager = new AuthManager();
+        studentEmailEditText = findViewById(R.id.studentNameEditText);
         studentPasswordEditText = findViewById(R.id.studentPasswordEditText);
         Button enterButton = findViewById(R.id.studentEnterButton);
         enterButton.setOnClickListener(v -> {
-            String name = studentNameEditText.getText().toString().trim();
-            String password = studentPasswordEditText.getText().toString().trim();
-            if (name.isEmpty() || password.isEmpty())
+            String email = studentEmailEditText.getText().toString().trim();
+            String password = studentPasswordEditText.getText().toString();
+            if (email.isEmpty() || password.isEmpty())
             {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
             enterButton.setEnabled(false);
-            firebaseManager.fetchAllProfiles(new FirebaseManager.ProfilesListener() {
+            authManager.signIn(email, password, new AuthManager.AuthListener()
+            {
                 @Override
-                public void onResult(List<Map<String, String>> profiles)
+                public void onSuccess()
                 {
-                    dataManager.importProfiles(profiles);
-                    enterButton.setEnabled(true);
-                    attemptLogin(name, password);
+                    loadProfile(enterButton);
                 }
                 @Override
-                public void onError()
+                public void onError(String message)
                 {
                     enterButton.setEnabled(true);
-                    attemptLogin(name, password);
+                    Toast.makeText(StudentLoginActivity.this, message, Toast.LENGTH_SHORT).show();
                 }
             });
         });
     }
-    private void attemptLogin(String name, String password)
+    private void loadProfile(Button enterButton)
     {
-        Map<String, String> student = dataManager.validateStudentLogin(name, password);
-        if (student != null)
+        firebaseManager.fetchProfileByUid(authManager.getCurrentUid(), new FirebaseManager.ProfileListener()
         {
-            Intent intent = new Intent(StudentLoginActivity.this, StudentDashboardActivity.class);
-            intent.putExtra("studentName", student.get("name"));
-            intent.putExtra("profileKey", student.get("key"));
-            startActivity(intent);
-            finish();
-        }
-        else
-        {
-            Toast.makeText(this, "Try again", Toast.LENGTH_SHORT).show();
-        }
+            @Override
+            public void onResult(Map<String, String> profile)
+            {
+                enterButton.setEnabled(true);
+                if (profile == null)
+                {
+                    authManager.signOut();
+                    Toast.makeText(StudentLoginActivity.this, "No profile found for this account. Ask the admin.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (!"Student".equals(profile.get("userType")))
+                {
+                    authManager.signOut();
+                    Toast.makeText(StudentLoginActivity.this, "This is not a student account.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                dataManager.importProfiles(Collections.singletonList(profile));
+                Intent intent = new Intent(StudentLoginActivity.this, StudentDashboardActivity.class);
+                intent.putExtra("studentName", profile.get("name"));
+                intent.putExtra("profileKey", profile.get("id"));
+                startActivity(intent);
+                finish();
+            }
+            @Override
+            public void onError()
+            {
+                enterButton.setEnabled(true);
+                authManager.signOut();
+                Toast.makeText(StudentLoginActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

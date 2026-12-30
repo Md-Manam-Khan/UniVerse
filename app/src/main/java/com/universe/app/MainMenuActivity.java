@@ -63,10 +63,4 @@ public class MainMenuActivity extends BaseActivity {
     private void loadNotices() {
         firebaseManager.listenForLatestNotice(notice -> noticeBox.setText(notice));
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        loadNotices();
-    }
 }

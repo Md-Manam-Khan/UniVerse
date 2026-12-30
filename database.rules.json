@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "notices": {
+      ".read": true,
+      "$noticeId": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['message', 'date', 'timestamp']) && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('message').val().length <= 500 && newData.child('date').isString() && newData.child('date').val().length <= 30 && newData.child('timestamp').isNumber()"
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isBoolean()"
+      }
+    },
+    "profiles": {
+      ".read": "auth != null",
+      "$profileId": {
+        ".write": "auth != null && newData.exists() && (root.child('admins').child(auth.uid).val() === true || (data.exists() && auth.uid === $profileId))",
+        ".validate": "newData.hasChildren(['uid', 'name', 'story', 'department', 'userType']) && newData.child('uid').val() === $profileId && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && newData.child('story').isString() && newData.child('story').val().length <= 300 && newData.child('department').isString() && newData.child('department').val().length <= 40 && newData.child('userType').isString() && (newData.child('userType').val() === 'Teacher' || newData.child('userType').val() === 'Student') && (!newData.child('designation').exists() || (newData.child('designation').isString() && newData.child('designation').val().length <= 40)) && (!newData.child('semester').exists() || (newData.child('semester').isString() && newData.child('semester').val().length <= 40)) && newData.child('password').exists() == false && newData.child('passwordHash').exists() == false && (!data.exists() || (newData.child('uid').val() === data.child('uid').val() && newData.child('userType').val() === data.child('userType').val() && newData.child('department').val() === data.child('department').val() && newData.child('designation').val() === data.child('designation').val() && newData.child('semester').val() === data.child('semester').val()))"
+      }
+    },
+    "messages": {
+      "$conversationKey": {
+        ".read": "auth != null && ($conversationKey.beginsWith(auth.uid + '_') || $conversationKey.endsWith('_' + auth.uid))",
+        "$messageId": {
+          ".write": "auth != null && ($conversationKey.beginsWith(auth.uid + '_') || $conversationKey.endsWith('_' + auth.uid)) && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['sender', 'senderUid', 'message', 'timestamp']) && newData.child('senderUid').val() === auth.uid && newData.child('sender').isString() && newData.child('sender').val().length > 0 && newData.child('sender').val().length <= 60 && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('message').val().length <= 1000 && newData.child('timestamp').isNumber()"
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$fromUid": {
+          ".write": "auth != null && newData.exists() && $fromUid === auth.uid && newData.child('from').val() === auth.uid",
+          ".validate": "newData.hasChildren(['from', 'sender', 'timestamp']) && newData.child('from').val() === auth.uid && newData.child('sender').isString() && newData.child('sender').val().length > 0 && newData.child('sender').val().length <= 60 && newData.child('timestamp').isNumber()"
+        }
+      }
+    }
+  }
+}

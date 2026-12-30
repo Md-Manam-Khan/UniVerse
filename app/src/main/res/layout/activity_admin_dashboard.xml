@@ -60,17 +60,6 @@
                 android:padding="15dp" />
 
             <Button
-                android:id="@+id/changePasswordButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="Change Password"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:padding="15dp" />
-
-            <Button
                 android:id="@+id/addInfoButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -79,18 +68,6 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
-                android:padding="15dp" />
-
-            <Button
-                android:id="@+id/wipeDataButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="Clear Notices"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#D32F2F"
                 android:padding="15dp" />
 
             <LinearLayout
@@ -138,13 +115,13 @@
                     android:background="#FFFFFF" />
 
                 <EditText
-                    android:id="@+id/passwordEditText"
+                    android:id="@+id/uidEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:hint="Password"
+                    android:hint="User ID from Firebase Console"
                     android:textColorHint="#666666"
-                    android:inputType="textPassword"
+                    android:inputType="textNoSuggestions"
                     android:padding="16dp"
                     android:textSize="18sp"
                     android:textStyle="bold"

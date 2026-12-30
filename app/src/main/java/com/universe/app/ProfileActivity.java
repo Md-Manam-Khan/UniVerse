@@ -26,6 +26,7 @@ public class ProfileActivity extends BaseActivity {
         storyTextView.setText(story != null ? story : "Story");
 
         logoutButton.setOnClickListener(v -> {
+            new AuthManager().signOut();
             Intent intent = new Intent(ProfileActivity.this, SplashActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);

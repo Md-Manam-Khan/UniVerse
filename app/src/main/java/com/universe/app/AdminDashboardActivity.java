@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -19,11 +18,12 @@ public class AdminDashboardActivity extends BaseActivity
     private Spinner userTypeSpinner;
     private Spinner departmentSpinner;
     private Spinner designationOrSemesterSpinner;
+    private EditText uidEditText;
     private EditText nameEditText;
-    private EditText passwordEditText;
     private EditText storyEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
+    private AuthManager authManager;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -31,20 +31,38 @@ public class AdminDashboardActivity extends BaseActivity
         setContentView(R.layout.activity_admin_dashboard);
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
+        authManager = new AuthManager();
+        firebaseManager.checkIsAdmin(authManager.getCurrentUid(), new FirebaseManager.AdminCheckListener()
+        {
+            @Override
+            public void onResult(boolean isAdmin)
+            {
+                if (!isAdmin)
+                {
+                    authManager.signOut();
+                    Toast.makeText(AdminDashboardActivity.this, "This is not an admin account.", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            }
+            @Override
+            public void onError()
+            {
+                Toast.makeText(AdminDashboardActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
         messageEditText = findViewById(R.id.messageEditText);
         addInfoLayout = findViewById(R.id.addInfoLayout);
         userTypeSpinner = findViewById(R.id.userTypeSpinner);
         departmentSpinner = findViewById(R.id.departmentSpinner);
         designationOrSemesterSpinner = findViewById(R.id.designationOrSemesterSpinner);
+        uidEditText = findViewById(R.id.uidEditText);
         nameEditText = findViewById(R.id.nameEditText);
-        passwordEditText = findViewById(R.id.passwordEditText);
         storyEditText = findViewById(R.id.storyEditText);
         Button logoutButton = findViewById(R.id.logoutButton);
         Button sendButton = findViewById(R.id.sendButton);
-        Button changePasswordButton = findViewById(R.id.changePasswordButton);
         Button addInfoButton = findViewById(R.id.addInfoButton);
         Button enterInfoButton = findViewById(R.id.enterInfoButton);
-        Button wipeDataButton = findViewById(R.id.wipeDataButton);
         ArrayAdapter<String> userTypeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"Teacher", "Student"});
         userTypeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         userTypeSpinner.setAdapter(userTypeAdapter);
@@ -72,6 +90,7 @@ public class AdminDashboardActivity extends BaseActivity
             }
         });
         logoutButton.setOnClickListener(v -> {
+            authManager.signOut();
             Intent intent = new Intent(AdminDashboardActivity.this, SplashActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
@@ -84,17 +103,32 @@ public class AdminDashboardActivity extends BaseActivity
                 Toast.makeText(this, "Please enter a message", Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (message.length() > FirebaseManager.MAX_NOTICE_LENGTH)
+            {
+                Toast.makeText(this, "Notice is too long", Toast.LENGTH_SHORT).show();
+                return;
+            }
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-            String date = dateFormat.format(new Date());
-            long timestamp = System.currentTimeMillis();
-            dataManager.saveNotice(message, date, timestamp);
-            firebaseManager.postNotice(message, date, timestamp);
-            messageEditText.setText("");
-            Toast.makeText(this, "Notice sent successfully!", Toast.LENGTH_SHORT).show();
-        });
-        changePasswordButton.setOnClickListener(v -> {
-            Intent intent = new Intent(AdminDashboardActivity.this, ChangePasswordAdminActivity.class);
-            startActivity(intent);
+            final String date = dateFormat.format(new Date());
+            final long timestamp = System.currentTimeMillis();
+            sendButton.setEnabled(false);
+            firebaseManager.postNotice(message, date, timestamp, new FirebaseManager.ActionListener()
+            {
+                @Override
+                public void onSuccess()
+                {
+                    sendButton.setEnabled(true);
+                    dataManager.saveNotice(message, date, timestamp);
+                    messageEditText.setText("");
+                    Toast.makeText(AdminDashboardActivity.this, "Notice sent successfully!", Toast.LENGTH_SHORT).show();
+                }
+                @Override
+                public void onError()
+                {
+                    sendButton.setEnabled(true);
+                    Toast.makeText(AdminDashboardActivity.this, "Could not send notice. Check your connection and try again.", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
         addInfoButton.setOnClickListener(v -> {
             if (addInfoLayout.getVisibility() == View.GONE) {
@@ -107,38 +141,47 @@ public class AdminDashboardActivity extends BaseActivity
             String userType = userTypeSpinner.getSelectedItem().toString();
             String department = departmentSpinner.getSelectedItem().toString();
             String designationOrSemester = designationOrSemesterSpinner.getSelectedItem().toString();
+            String uid = uidEditText.getText().toString().trim();
             String name = nameEditText.getText().toString().trim();
-            String password = passwordEditText.getText().toString().trim();
             String story = storyEditText.getText().toString().trim();
-            if (!name.isEmpty() && !password.isEmpty() && !story.isEmpty())
+            if (!uid.isEmpty() && !name.isEmpty() && !story.isEmpty())
             {
+                if (!uid.matches("[A-Za-z0-9]+"))
+                {
+                    Toast.makeText(this, "User ID must be letters and numbers only", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (name.length() > FirebaseManager.MAX_NAME_LENGTH || story.length() > FirebaseManager.MAX_STORY_LENGTH)
+                {
+                    Toast.makeText(this, "Name or bio is too long", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 String designation = userType.equals("Teacher") ? designationOrSemester : "";
                 String semester = userType.equals("Student") ? designationOrSemester : "";
-                long id = System.currentTimeMillis();
-                dataManager.saveProfile(name, password, story, department, userType, designation, semester, id);
-                firebaseManager.saveProfile(name, password, story, department, userType, designation, semester, id);
-                nameEditText.setText("");
-                passwordEditText.setText("");
-                storyEditText.setText("");
-                Toast.makeText(this, "Profile added!", Toast.LENGTH_SHORT).show();
+                enterInfoButton.setEnabled(false);
+                firebaseManager.saveProfile(uid, name, story, department, userType, designation, semester, new FirebaseManager.ActionListener()
+                {
+                    @Override
+                    public void onSuccess()
+                    {
+                        enterInfoButton.setEnabled(true);
+                        uidEditText.setText("");
+                        nameEditText.setText("");
+                        storyEditText.setText("");
+                        Toast.makeText(AdminDashboardActivity.this, "Profile added!", Toast.LENGTH_SHORT).show();
+                    }
+                    @Override
+                    public void onError()
+                    {
+                        enterInfoButton.setEnabled(true);
+                        Toast.makeText(AdminDashboardActivity.this, "Could not add profile. Check the user ID and your connection.", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
             else
             {
-                Toast.makeText(this, "Please fill name, password and bio", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Please fill user ID, name and bio", Toast.LENGTH_SHORT).show();
             }
-        });
-        wipeDataButton.setOnClickListener(v -> {
-            new AlertDialog.Builder(this)
-                .setTitle("Clear Notice Board")
-                .setMessage("Are you sure you want to delete all notices?\n\nStudent/teacher profiles and chat messages will NOT be affected and stay saved forever.\n\nThis action cannot be undone!")
-                .setPositiveButton("Yes, Clear Notices", (dialog, which) -> {
-                    dataManager.wipeAllData();
-                    firebaseManager.wipeCloudData();
-                    Toast.makeText(this, "Notice board cleared!", Toast.LENGTH_LONG).show();
-                })
-                .setNegativeButton("Cancel", null)
-                .setIcon(android.R.drawable.ic_dialog_alert)
-                .show();
         });
     }
 }

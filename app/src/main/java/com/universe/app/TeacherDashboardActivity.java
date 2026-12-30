@@ -3,15 +3,18 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import java.util.Map;
 public class TeacherDashboardActivity extends BaseActivity
 {
     private String teacherName;
     private String profileKey;
+    private LocalDataManager dataManager;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_dashboard);
+        dataManager = new LocalDataManager(this);
         teacherName = getIntent().getStringExtra("teacherName");
         profileKey = getIntent().getStringExtra("profileKey");
         if (teacherName == null)
@@ -26,7 +29,7 @@ public class TeacherDashboardActivity extends BaseActivity
         Button profileButton = findViewById(R.id.profileButton);
         TextView messageNotificationBox = findViewById(R.id.messageNotificationBox);
         FirebaseManager firebaseManager = new FirebaseManager();
-        firebaseManager.listenForLatestIncomingMessage(profileKey, teacherName, (senderName, messageText) -> {
+        firebaseManager.listenForLatestIncomingMessage(profileKey, (senderName, messageText) -> {
             if (senderName != null)
             {
                 messageNotificationBox.setVisibility(android.view.View.VISIBLE);
@@ -34,6 +37,7 @@ public class TeacherDashboardActivity extends BaseActivity
             }
         });
         logoutButton.setOnClickListener(v -> {
+            new AuthManager().signOut();
             Intent intent = new Intent(TeacherDashboardActivity.this, SplashActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
@@ -69,5 +73,19 @@ public class TeacherDashboardActivity extends BaseActivity
             intent.putExtra("userType", "Teacher");
             startActivity(intent);
         });
+    }
+    @Override
+    protected void onResume()
+    {
+        super.onResume();
+        Map<String, String> profile = dataManager.getProfileByKey(profileKey);
+        if (profile != null)
+        {
+            String latestName = profile.get("name");
+            if (latestName != null && !latestName.isEmpty())
+            {
+                teacherName = latestName;
+            }
+        }
     }
 }

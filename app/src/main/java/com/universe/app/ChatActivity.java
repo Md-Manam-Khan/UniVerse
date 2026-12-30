@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -37,9 +38,10 @@ public class ChatActivity extends BaseActivity
         {
             currentUserName = "You";
         }
+        String authUid = new AuthManager().getCurrentUid();
         if (currentUserProfileKey == null || currentUserProfileKey.isEmpty()) 
         {
-            currentUserProfileKey = "default_current";
+            currentUserProfileKey = authUid == null ? "default_current" : authUid;
         }
         if (otherUserProfileKey == null || otherUserProfileKey.isEmpty()) 
         {
@@ -65,10 +67,29 @@ public class ChatActivity extends BaseActivity
         });
         sendButton.setOnClickListener(v -> {
             String message = messageEditText.getText().toString().trim();
+            if (message.length() > FirebaseManager.MAX_MESSAGE_LENGTH) 
+            {
+                Toast.makeText(this, "Message is too long", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (!message.isEmpty()) 
             {
-                firebaseManager.sendMessage(conversationKey, currentUserName, message);
-                messageEditText.setText("");
+                sendButton.setEnabled(false);
+                firebaseManager.sendMessage(conversationKey, currentUserProfileKey, otherUserProfileKey, currentUserName, message, new FirebaseManager.ActionListener() 
+                {
+                    @Override
+                    public void onSuccess() 
+                    {
+                        sendButton.setEnabled(true);
+                        messageEditText.setText("");
+                    }
+                    @Override
+                    public void onError() 
+                    {
+                        sendButton.setEnabled(true);
+                        Toast.makeText(ChatActivity.this, "Could not send message. Check your connection and try again.", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
     }
@@ -91,7 +112,16 @@ public class ChatActivity extends BaseActivity
         {
             Map<String, String> message = messages.get(position);
             String sender = message.get("sender");
-            boolean isCurrentUser = sender != null && sender.equals(currentUserName);
+            String senderKey = message.get("senderKey");
+            boolean isCurrentUser;
+            if (senderKey != null && !senderKey.isEmpty()) 
+            {
+                isCurrentUser = senderKey.equals(currentUserProfileKey);
+            }
+            else 
+            {
+                isCurrentUser = sender != null && sender.equals(currentUserName);
+            }
             holder.senderTextView.setText(sender);
             holder.messageTextView.setText(message.get("message"));
             androidx.constraintlayout.widget.ConstraintLayout.LayoutParams params =
