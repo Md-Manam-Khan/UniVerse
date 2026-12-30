@@ -8,6 +8,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
@@ -132,7 +133,7 @@ public class ChatActivity extends BaseActivity
                 params.startToStart = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET;
                 params.setMargins(0, 0, 0, 0);
                 holder.messageBubble.setBackgroundResource(R.drawable.message_bubble_sender);
-                holder.senderTextView.setTextColor(0xFF2E7D32);
+                holder.senderTextView.setTextColor(ContextCompat.getColor(ChatActivity.this, R.color.bubble_self_text));
             } 
             else 
             {
@@ -140,7 +141,7 @@ public class ChatActivity extends BaseActivity
                 params.endToEnd = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET;
                 params.setMargins(0, 0, 0, 0);
                 holder.messageBubble.setBackgroundResource(R.drawable.message_bubble_background);
-                holder.senderTextView.setTextColor(0xFF1565C0);
+                holder.senderTextView.setTextColor(ContextCompat.getColor(ChatActivity.this, R.color.bubble_other_text));
             }
             holder.messageBubble.setLayoutParams(params);
         }

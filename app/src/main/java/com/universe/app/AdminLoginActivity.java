@@ -60,6 +60,7 @@ public class AdminLoginActivity extends BaseActivity
                     return;
                 }
                 Intent intent = new Intent(AdminLoginActivity.this, AdminDashboardActivity.class);
+                intent.putExtra("userType", "Admin");
                 startActivity(intent);
                 finish();
             }

@@ -71,6 +71,7 @@ public class TeacherLoginActivity extends BaseActivity
                 }
                 dataManager.importProfiles(Collections.singletonList(profile));
                 Intent intent = new Intent(TeacherLoginActivity.this, TeacherDashboardActivity.class);
+                intent.putExtra("userType", "Teacher");
                 intent.putExtra("teacherName", profile.get("name"));
                 intent.putExtra("profileKey", profile.get("id"));
                 startActivity(intent);

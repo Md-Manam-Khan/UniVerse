@@ -53,6 +53,7 @@ public class StudentDashboardActivity extends BaseActivity
         changeNameButton.setOnClickListener(v -> {
             Intent intent = new Intent(StudentDashboardActivity.this, ChangeNameActivity.class);
             intent.putExtra("profileKey", profileKey);
+            intent.putExtra("userType", "Student");
             startActivity(intent);
         });
         profileButton.setOnClickListener(v -> {
@@ -63,12 +64,14 @@ public class StudentDashboardActivity extends BaseActivity
         });
         teacherButton.setOnClickListener(v -> {
             Intent intent = new Intent(StudentDashboardActivity.this, TeacherSearchActivity.class);
+            intent.putExtra("userType", "Student");
             intent.putExtra("currentUserName", studentName);
             intent.putExtra("currentUserProfileKey", profileKey);
             startActivity(intent);
         });
         studentButton.setOnClickListener(v -> {
             Intent intent = new Intent(StudentDashboardActivity.this, StudentSearchActivity.class);
+            intent.putExtra("userType", "Student");
             intent.putExtra("currentUserName", studentName);
             intent.putExtra("currentUserProfileKey", profileKey);
             startActivity(intent);

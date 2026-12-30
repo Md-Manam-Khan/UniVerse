@@ -1,3 +1,0 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.UniVerse" parent="Theme.Material3.DayNight.NoActionBar" />
-</resources>

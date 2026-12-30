@@ -13,7 +13,7 @@ public class TeacherDashboardActivity extends BaseActivity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_student_dashboard);
+        setContentView(R.layout.activity_teacher_dashboard);
         dataManager = new LocalDataManager(this);
         teacherName = getIntent().getStringExtra("teacherName");
         profileKey = getIntent().getStringExtra("profileKey");
@@ -45,12 +45,14 @@ public class TeacherDashboardActivity extends BaseActivity
         });
         teacherButton.setOnClickListener(v -> {
             Intent intent = new Intent(TeacherDashboardActivity.this, TeacherSearchActivity.class);
+            intent.putExtra("userType", "Teacher");
             intent.putExtra("currentUserName", teacherName);
             intent.putExtra("currentUserProfileKey", profileKey);
             startActivity(intent);
         });
         studentButton.setOnClickListener(v -> {
             Intent intent = new Intent(TeacherDashboardActivity.this, StudentSearchActivity.class);
+            intent.putExtra("userType", "Teacher");
             intent.putExtra("currentUserName", teacherName);
             intent.putExtra("currentUserProfileKey", profileKey);
             startActivity(intent);
@@ -65,6 +67,7 @@ public class TeacherDashboardActivity extends BaseActivity
         changeNameButton.setOnClickListener(v -> {
             Intent intent = new Intent(TeacherDashboardActivity.this, ChangeNameActivity.class);
             intent.putExtra("profileKey", profileKey);
+            intent.putExtra("userType", "Teacher");
             startActivity(intent);
         });
         profileButton.setOnClickListener(v -> {

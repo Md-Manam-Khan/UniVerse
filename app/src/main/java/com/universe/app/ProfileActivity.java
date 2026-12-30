@@ -35,6 +35,7 @@ public class ProfileActivity extends BaseActivity {
 
         chatButton.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileActivity.this, ChatActivity.class);
+            intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("otherUserProfileKey", profileKey);
             intent.putExtra("profileName", name);
             String currentUserName = getIntent().getStringExtra("currentUserName");

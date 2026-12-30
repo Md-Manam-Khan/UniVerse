@@ -63,25 +63,25 @@ public class AdminDashboardActivity extends BaseActivity
         Button sendButton = findViewById(R.id.sendButton);
         Button addInfoButton = findViewById(R.id.addInfoButton);
         Button enterInfoButton = findViewById(R.id.enterInfoButton);
-        ArrayAdapter<String> userTypeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"Teacher", "Student"});
-        userTypeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> userTypeAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"Teacher", "Student"});
+        userTypeAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         userTypeSpinner.setAdapter(userTypeAdapter);
-        ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
-        deptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
+        deptAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         departmentSpinner.setAdapter(deptAdapter);
         userTypeSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 if (position == 0)
                 {
-                    ArrayAdapter<String> designationAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, android.R.layout.simple_spinner_item, new String[]{"Professor", "Associate Professor", "Lecturer"});
-                    designationAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    ArrayAdapter<String> designationAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, R.layout.spinner_item, new String[]{"Professor", "Associate Professor", "Lecturer"});
+                    designationAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                     designationOrSemesterSpinner.setAdapter(designationAdapter);
                 }
                 else
                 {
-                    ArrayAdapter<String> semesterAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, android.R.layout.simple_spinner_item, new String[]{"1", "2", "3", "4", "5", "6", "7", "8"});
-                    semesterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    ArrayAdapter<String> semesterAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, R.layout.spinner_item, new String[]{"1", "2", "3", "4", "5", "6", "7", "8"});
+                    semesterAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                     designationOrSemesterSpinner.setAdapter(semesterAdapter);
                 }
             }

@@ -71,6 +71,7 @@ public class StudentLoginActivity extends BaseActivity
                 }
                 dataManager.importProfiles(Collections.singletonList(profile));
                 Intent intent = new Intent(StudentLoginActivity.this, StudentDashboardActivity.class);
+                intent.putExtra("userType", "Student");
                 intent.putExtra("studentName", profile.get("name"));
                 intent.putExtra("profileKey", profile.get("id"));
                 startActivity(intent);

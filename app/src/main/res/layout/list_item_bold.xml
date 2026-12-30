@@ -4,11 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="16dp"
-    android:textSize="18sp"
-    android:textStyle="bold"
-    android:textColor="#000000"
-    android:background="#FFFFFF"
+    android:textSize="17sp"
+    android:textColor="@color/text_primary"
+    android:background="@android:color/transparent"
     android:minHeight="48dp"
     android:gravity="center_vertical" />
-
-

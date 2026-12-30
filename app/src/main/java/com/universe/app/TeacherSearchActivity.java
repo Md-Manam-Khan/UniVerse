@@ -39,14 +39,14 @@ public class TeacherSearchActivity extends BaseActivity
         teacherListView = findViewById(R.id.teacherListView);
         Button seeButton = findViewById(R.id.seeButton);
         ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
-        deptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        deptAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         departmentSpinner.setAdapter(deptAdapter);
         ArrayAdapter<String> designationAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 new String[]{"Professor", "Associate Professor", "Lecturer"});
-        designationAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        designationAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         designationSpinner.setAdapter(designationAdapter);
         adapter = new ArrayAdapter<>(this, R.layout.list_item_bold, R.id.listItemText, new ArrayList<>());
         teacherListView.setAdapter(adapter);
@@ -54,6 +54,7 @@ public class TeacherSearchActivity extends BaseActivity
         teacherListView.setOnItemClickListener((parent, view, position, id) -> {
             Map<String, String> teacher = teacherList.get(position);
             Intent intent = new Intent(TeacherSearchActivity.this, ProfileActivity.class);
+            intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", teacher.get("name"));
             intent.putExtra("story", teacher.get("story"));
             intent.putExtra("profileKey", teacher.get("key"));

@@ -38,13 +38,13 @@ public class StudentSearchActivity extends BaseActivity
         semesterSpinner = findViewById(R.id.semesterSpinner);
         studentListView = findViewById(R.id.studentListView);
         Button searchButton = findViewById(R.id.searchButton);
-        ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
-        deptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
+        deptAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         departmentSpinner.setAdapter(deptAdapter);
         ArrayAdapter<String> semesterAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 new String[]{"1", "2", "3", "4", "5", "6", "7", "8"});
-        semesterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        semesterAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         semesterSpinner.setAdapter(semesterAdapter);
         adapter = new ArrayAdapter<>(this, R.layout.list_item_bold, R.id.listItemText, new ArrayList<>());
         studentListView.setAdapter(adapter);
@@ -52,6 +52,7 @@ public class StudentSearchActivity extends BaseActivity
         studentListView.setOnItemClickListener((parent, view, position, id) -> {
             Map<String, String> student = studentList.get(position);
             Intent intent = new Intent(StudentSearchActivity.this, ProfileActivity.class);
+            intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", student.get("name"));
             intent.putExtra("story", student.get("story"));
             intent.putExtra("profileKey", student.get("key"));

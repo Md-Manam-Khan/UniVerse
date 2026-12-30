@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page_bg">#0E1210</color>
+    <color name="surface">#171C19</color>
+    <color name="surface_alt">#1D2420</color>
+    <color name="outline">#2C3731</color>
+    <color name="divider">#232C26</color>
+    <color name="text_primary">#ECF2ED</color>
+    <color name="text_secondary">#A0AEA5</color>
+    <color name="text_hint">#7C8A81</color>
+    <color name="input_bg">#141916</color>
+    <color name="brand_green">#157A39</color>
+    <color name="admin_blue">#17498F</color>
+    <color name="teacher_red">#8E241B</color>
+    <color name="student_orange">#A35F0B</color>
+    <color name="bubble_self_bg">#183523</color>
+    <color name="bubble_self_border">#234E33</color>
+    <color name="bubble_self_text">#8FD3A3</color>
+    <color name="bubble_other_bg">#15263A</color>
+    <color name="bubble_other_border">#223C58</color>
+    <color name="bubble_other_text">#93BFEF</color>
+</resources>

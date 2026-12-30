@@ -3,4 +3,23 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="ic_launcher_background">#22B14C</color>
+    <color name="page_bg">#FFFFFFFF</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_alt">#F3F7F4</color>
+    <color name="outline">#DDE6DF</color>
+    <color name="divider">#EAF0EB</color>
+    <color name="text_primary">#1B231D</color>
+    <color name="text_secondary">#66756B</color>
+    <color name="text_hint">#8A988E</color>
+    <color name="input_bg">#FFFFFFFF</color>
+    <color name="brand_green">#1E9E4A</color>
+    <color name="admin_blue">#2468C8</color>
+    <color name="teacher_red">#C0392B</color>
+    <color name="student_orange">#D9861C</color>
+    <color name="bubble_self_bg">#E7F4EB</color>
+    <color name="bubble_self_border">#BCE0C7</color>
+    <color name="bubble_self_text">#1B7A3C</color>
+    <color name="bubble_other_bg">#EDF3FB</color>
+    <color name="bubble_other_border">#C6D9F0</color>
+    <color name="bubble_other_text">#1F5EA8</color>
 </resources>

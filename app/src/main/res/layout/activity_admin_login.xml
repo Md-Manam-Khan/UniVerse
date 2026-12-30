@@ -3,56 +3,66 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#00BCD4"
+    android:background="@color/page_bg"
     android:padding="24dp">
 
-    <EditText
-        android:id="@+id/adminNameEditText"
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/adminLoginTitle"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
-        android:hint="Email"
-        android:inputType="textEmailAddress"
-        android:textColorHint="#666666"
-        android:padding="16dp"
-        android:textSize="18sp"
+        android:layout_marginTop="80dp"
+        android:text="Admin Login"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="#000000"
-        android:background="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:textColor="?attr/roleColor"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <TextView
+        android:id="@+id/adminLoginSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Sign in with the admin account"
+        android:textSize="14sp"
+        android:textColor="@color/text_secondary"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/adminLoginTitle" />
+
     <EditText
-        android:id="@+id/adminPasswordEditText"
+        android:id="@+id/adminNameEditText"
+        style="@style/UniVerseInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="32dp"
+        android:hint="Email"
+        android:inputType="textEmailAddress"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/adminLoginSubtitle" />
+
+    <EditText
+        android:id="@+id/adminPasswordEditText"
+        style="@style/UniVerseInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:hint="Password"
-        android:textColorHint="#666666"
         android:inputType="textPassword"
-        android:padding="16dp"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#000000"
-        android:background="#FFFFFF"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/adminNameEditText" />
 
     <Button
         android:id="@+id/adminEnterButton"
+        style="@style/UniVerseButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="28dp"
         android:text="Enter"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:padding="15dp"
+        android:textSize="17sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/adminPasswordEditText" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

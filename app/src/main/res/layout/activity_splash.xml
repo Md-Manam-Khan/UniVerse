@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#4CAF50">
+    android:background="@color/page_bg">
 
     <ImageView
         android:id="@+id/universityLogo"
-        android:layout_width="250dp"
-        android:layout_height="250dp"
-        android:layout_marginTop="60dp"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginTop="90dp"
         android:contentDescription="UniVerse Logo"
         android:src="@drawable/universe_logo"
         android:scaleType="fitCenter"
@@ -20,18 +20,42 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/enterButton"
+    <TextView
+        android:id="@+id/splashTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:text="Enter"
-        android:textSize="20sp"
-        android:paddingHorizontal="40dp"
-        android:paddingVertical="15dp"
+        android:layout_marginTop="24dp"
+        android:text="UniVerse"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:textColor="?attr/roleColor"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/universityLogo" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView
+        android:id="@+id/splashSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="BAUST Khulna"
+        android:textSize="16sp"
+        android:textColor="@color/text_secondary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/splashTitle" />
 
+    <Button
+        android:id="@+id/enterButton"
+        style="@style/UniVerseButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:minWidth="210dp"
+        android:text="Enter"
+        android:textSize="18sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/splashSubtitle" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

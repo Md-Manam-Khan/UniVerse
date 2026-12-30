@@ -3,26 +3,37 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#00BCD4"
+    android:background="@color/page_bg"
     android:padding="16dp">
+
+    <TextView
+        android:id="@+id/adminTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="12dp"
+        android:text="Admin Panel"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="?attr/roleColor"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <Button
         android:id="@+id/logoutButton"
+        style="@style/UniVerseButton.Outlined"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
         android:text="Log Out"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -31,44 +42,35 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
 
             <EditText
                 android:id="@+id/messageEditText"
+                style="@style/UniVerseInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:hint="Message"
-                android:textColorHint="#666666"
-                android:padding="16dp"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#000000"
-                android:background="#FFFFFF"
+                android:hint="Write a notice"
                 android:minLines="3"
                 android:gravity="top" />
 
             <Button
                 android:id="@+id/sendButton"
+                style="@style/UniVerseButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp"
+                android:layout_marginBottom="24dp"
                 android:text="Send"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:padding="15dp" />
+                android:textSize="17sp" />
 
             <Button
                 android:id="@+id/addInfoButton"
+                style="@style/UniVerseButton.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:text="Add Info"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:padding="15dp" />
+                android:text="Add Info" />
 
             <LinearLayout
                 android:id="@+id/addInfoLayout"
@@ -79,82 +81,61 @@
 
                 <Spinner
                     android:id="@+id/userTypeSpinner"
+                    style="@style/UniVerseSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:padding="16dp"
-                    android:background="#FFFFFF" />
+                    android:layout_marginBottom="14dp" />
 
                 <Spinner
                     android:id="@+id/departmentSpinner"
+                    style="@style/UniVerseSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:padding="16dp"
-                    android:background="#FFFFFF" />
+                    android:layout_marginBottom="14dp" />
 
                 <Spinner
                     android:id="@+id/designationOrSemesterSpinner"
+                    style="@style/UniVerseSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:padding="16dp"
-                    android:background="#FFFFFF" />
+                    android:layout_marginBottom="14dp" />
 
                 <EditText
                     android:id="@+id/nameEditText"
+                    style="@style/UniVerseInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:hint="Name"
-                    android:textColorHint="#666666"
-                    android:padding="16dp"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#000000"
-                    android:background="#FFFFFF" />
+                    android:layout_marginBottom="14dp"
+                    android:hint="Name" />
 
                 <EditText
                     android:id="@+id/uidEditText"
+                    style="@style/UniVerseInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="14dp"
                     android:hint="User ID from Firebase Console"
-                    android:textColorHint="#666666"
-                    android:inputType="textNoSuggestions"
-                    android:padding="16dp"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#000000"
-                    android:background="#FFFFFF" />
+                    android:inputType="textNoSuggestions" />
 
                 <EditText
                     android:id="@+id/storyEditText"
+                    style="@style/UniVerseInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="14dp"
                     android:hint="Bio"
-                    android:textColorHint="#666666"
-                    android:padding="16dp"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#000000"
-                    android:background="#FFFFFF"
                     android:minLines="3"
                     android:gravity="top" />
 
                 <Button
                     android:id="@+id/enterInfoButton"
+                    style="@style/UniVerseButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Enter"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:padding="15dp" />
+                    android:textSize="17sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

@@ -1,5 +1,4 @@
 package com.universe.app;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,15 +11,31 @@ public abstract class BaseActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) 
     {
+        applyRoleTheme();
         darkModeManager = new DarkModeManager(this);
         darkModeManager.applySavedMode();
         super.onCreate(savedInstanceState);
+    }
+    private void applyRoleTheme() 
+    {
+        String role = getIntent().getStringExtra("userType");
+        if ("Admin".equals(role)) 
+        {
+            setTheme(R.style.Theme_UniVerse_Admin);
+        }
+        else if ("Teacher".equals(role)) 
+        {
+            setTheme(R.style.Theme_UniVerse_Teacher);
+        }
+        else if ("Student".equals(role)) 
+        {
+            setTheme(R.style.Theme_UniVerse_Student);
+        }
     }
     @Override
     public void onPostCreate(Bundle savedInstanceState) 
     {
         super.onPostCreate(savedInstanceState);
-        applyBlackBackgroundIfDark();
         applyKeyboardResize();
     }
     private void applyKeyboardResize() 
@@ -43,35 +58,5 @@ public abstract class BaseActivity extends AppCompatActivity
             return insets;
         });
         ViewCompat.requestApplyInsets(root);
-    }
-    private void applyBlackBackgroundIfDark() 
-    {
-        if (!darkModeManager.isDarkMode()) 
-        {
-            return;
-        }
-        ViewGroup content = findViewById(android.R.id.content);
-        if (content == null || content.getChildCount() == 0) 
-        {
-            return;
-        }
-        getWindow().getDecorView().setBackgroundColor(Color.BLACK);
-        View root = content.getChildAt(0);
-        root.setBackgroundColor(Color.BLACK);
-        if (root instanceof ViewGroup) 
-        {
-            ViewGroup rootGroup = (ViewGroup) root;
-            for (int i = 0; i < rootGroup.getChildCount(); i++) 
-            {
-                View child = rootGroup.getChildAt(i);
-                boolean isPlainView = child.getClass() == View.class;
-                ViewGroup.LayoutParams lp = child.getLayoutParams();
-                boolean isFullScreen = lp != null && lp.width == ViewGroup.LayoutParams.MATCH_PARENT && lp.height == ViewGroup.LayoutParams.MATCH_PARENT;
-                if (isPlainView && isFullScreen) 
-                {
-                    child.setBackgroundColor(Color.BLACK);
-                }
-            }
-        }
     }
 }
