@@ -18,9 +18,11 @@ public class AdminDashboardActivity extends BaseActivity
     private Spinner userTypeSpinner;
     private Spinner departmentSpinner;
     private Spinner designationOrSemesterSpinner;
-    private EditText uidEditText;
+    private android.widget.TextView designationOrSemesterLabel;
     private EditText nameEditText;
-    private EditText storyEditText;
+    private EditText emailEditText;
+    private EditText userIdEditText;
+    private EditText initialPasswordEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
     private AuthManager authManager;
@@ -56,9 +58,11 @@ public class AdminDashboardActivity extends BaseActivity
         userTypeSpinner = findViewById(R.id.userTypeSpinner);
         departmentSpinner = findViewById(R.id.departmentSpinner);
         designationOrSemesterSpinner = findViewById(R.id.designationOrSemesterSpinner);
-        uidEditText = findViewById(R.id.uidEditText);
+        designationOrSemesterLabel = findViewById(R.id.designationOrSemesterLabel);
         nameEditText = findViewById(R.id.nameEditText);
-        storyEditText = findViewById(R.id.storyEditText);
+        emailEditText = findViewById(R.id.emailEditText);
+        userIdEditText = findViewById(R.id.userIdEditText);
+        initialPasswordEditText = findViewById(R.id.initialPasswordEditText);
         Button logoutButton = findViewById(R.id.logoutButton);
         Button sendButton = findViewById(R.id.sendButton);
         Button addInfoButton = findViewById(R.id.addInfoButton);
@@ -74,12 +78,16 @@ public class AdminDashboardActivity extends BaseActivity
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 if (position == 0)
                 {
+                    designationOrSemesterLabel.setText("Designation");
+                    designationOrSemesterSpinner.setPrompt("Designation");
                     ArrayAdapter<String> designationAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, R.layout.spinner_item, new String[]{"Professor", "Associate Professor", "Lecturer"});
                     designationAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                     designationOrSemesterSpinner.setAdapter(designationAdapter);
                 }
                 else
                 {
+                    designationOrSemesterLabel.setText("Semester");
+                    designationOrSemesterSpinner.setPrompt("Semester");
                     ArrayAdapter<String> semesterAdapter = new ArrayAdapter<>(AdminDashboardActivity.this, R.layout.spinner_item, new String[]{"1", "2", "3", "4", "5", "6", "7", "8"});
                     semesterAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
                     designationOrSemesterSpinner.setAdapter(semesterAdapter);
@@ -141,47 +149,81 @@ public class AdminDashboardActivity extends BaseActivity
             String userType = userTypeSpinner.getSelectedItem().toString();
             String department = departmentSpinner.getSelectedItem().toString();
             String designationOrSemester = designationOrSemesterSpinner.getSelectedItem().toString();
-            String uid = uidEditText.getText().toString().trim();
             String name = nameEditText.getText().toString().trim();
-            String story = storyEditText.getText().toString().trim();
-            if (!uid.isEmpty() && !name.isEmpty() && !story.isEmpty())
+            String email = emailEditText.getText().toString().trim();
+            String userId = userIdEditText.getText().toString().trim();
+            String initialPassword = initialPasswordEditText.getText().toString();
+            if (name.isEmpty() || email.isEmpty() || userId.isEmpty() || initialPassword.isEmpty())
             {
-                if (!uid.matches("[A-Za-z0-9]+"))
+                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
+            {
+                Toast.makeText(this, "Not valid email", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!userId.matches("[A-Za-z0-9 _.]{3,30}"))
                 {
-                    Toast.makeText(this, "User ID must be letters and numbers only", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "User ID must be 3 to 30 letters, numbers, spaces, underscores or dots", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                if (name.length() > FirebaseManager.MAX_NAME_LENGTH || story.length() > FirebaseManager.MAX_STORY_LENGTH)
-                {
-                    Toast.makeText(this, "Name or bio is too long", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                String designation = userType.equals("Teacher") ? designationOrSemester : "";
-                String semester = userType.equals("Student") ? designationOrSemester : "";
-                enterInfoButton.setEnabled(false);
-                firebaseManager.saveProfile(uid, name, story, department, userType, designation, semester, new FirebaseManager.ActionListener()
-                {
-                    @Override
-                    public void onSuccess()
-                    {
-                        enterInfoButton.setEnabled(true);
-                        uidEditText.setText("");
-                        nameEditText.setText("");
-                        storyEditText.setText("");
-                        Toast.makeText(AdminDashboardActivity.this, "Profile added!", Toast.LENGTH_SHORT).show();
-                    }
-                    @Override
-                    public void onError()
-                    {
-                        enterInfoButton.setEnabled(true);
-                        Toast.makeText(AdminDashboardActivity.this, "Could not add profile. Check the user ID and your connection.", Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-            else
+            if (initialPassword.length() < 8 || initialPassword.length() > 128)
             {
-                Toast.makeText(this, "Please fill user ID, name and bio", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Password must be 8 to 128 characters", Toast.LENGTH_SHORT).show();
+                return;
             }
+            if (name.length() > FirebaseManager.MAX_NAME_LENGTH)
+            {
+                Toast.makeText(this, "Name is too long", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String designation = userType.equals("Teacher") ? designationOrSemester : "";
+            String semester = userType.equals("Student") ? designationOrSemester : "";
+            enterInfoButton.setEnabled(false);
+            authManager.createAccount(this, email, initialPassword, new AuthManager.AccountListener()
+            {
+                @Override
+                public void onSuccess(String newUid)
+                {
+                    firebaseManager.saveProfile(newUid, name, "", department, userType, designation, semester, userId, email, new FirebaseManager.ActionListener()
+                    {
+                        @Override
+                        public void onSuccess()
+                        {
+                            enterInfoButton.setEnabled(true);
+                            nameEditText.setText("");
+                            emailEditText.setText("");
+                            userIdEditText.setText("");
+                            initialPasswordEditText.setText("");
+                            Toast.makeText(AdminDashboardActivity.this, "Account created! User ID: " + userId, Toast.LENGTH_SHORT).show();
+                        }
+                        @Override
+                        public void onError()
+                        {
+                            authManager.deleteCreatedAccount(AdminDashboardActivity.this, email, initialPassword, new AuthManager.AuthListener()
+                            {
+                                @Override
+                                public void onSuccess()
+                                {
+                                }
+                                @Override
+                                public void onError(String message)
+                                {
+                                }
+                            });
+                            enterInfoButton.setEnabled(true);
+                            Toast.makeText(AdminDashboardActivity.this, "Could not save profile. Account was not created.", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+                @Override
+                public void onError(String message)
+                {
+                    enterInfoButton.setEnabled(true);
+                    Toast.makeText(AdminDashboardActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 }

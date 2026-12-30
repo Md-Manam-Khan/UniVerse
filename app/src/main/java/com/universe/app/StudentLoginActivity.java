@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.Map;
 public class StudentLoginActivity extends BaseActivity
 {
-    private EditText studentEmailEditText;
+    private EditText studentIdEditText;
     private EditText studentPasswordEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
@@ -21,19 +21,19 @@ public class StudentLoginActivity extends BaseActivity
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
         authManager = new AuthManager();
-        studentEmailEditText = findViewById(R.id.studentNameEditText);
+        studentIdEditText = findViewById(R.id.studentNameEditText);
         studentPasswordEditText = findViewById(R.id.studentPasswordEditText);
         Button enterButton = findViewById(R.id.studentEnterButton);
         enterButton.setOnClickListener(v -> {
-            String email = studentEmailEditText.getText().toString().trim();
+            String userId = studentIdEditText.getText().toString().trim();
             String password = studentPasswordEditText.getText().toString();
-            if (email.isEmpty() || password.isEmpty())
+            if (userId.isEmpty() || password.isEmpty())
             {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
             enterButton.setEnabled(false);
-            authManager.signIn(email, password, new AuthManager.AuthListener()
+            authManager.signIn(userId, password, new AuthManager.AuthListener()
             {
                 @Override
                 public void onSuccess()

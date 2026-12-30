@@ -55,6 +55,7 @@ public class StudentSearchActivity extends BaseActivity
             intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", student.get("name"));
             intent.putExtra("story", student.get("story"));
+            intent.putExtra("userId", student.get("userId"));
             intent.putExtra("profileKey", student.get("key"));
             intent.putExtra("currentUserName", currentUserName);
             intent.putExtra("currentUserProfileKey", currentUserProfileKey);

@@ -146,7 +146,7 @@ public class FirebaseManager
             }
         });
     }
-    public void saveProfile(String uid, String name, String story, String department, String userType, String designation, String semester, final ActionListener listener) 
+    public void saveProfile(String uid, String name, String story, String department, String userType, String designation, String semester, String userId, String email, final ActionListener listener) 
     {
         if (uid == null || uid.isEmpty() || !uid.matches("[A-Za-z0-9]+") || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH) 
         {
@@ -162,6 +162,8 @@ public class FirebaseManager
         profile.put("userType", userType);
         profile.put("designation", designation);
         profile.put("semester", semester);
+        profile.put("userId", userId == null ? "" : userId);
+        profile.put("email", email == null ? "" : email);
         profileRef.setValue(profile, (error, ref) -> {
             if (error == null) 
             {
@@ -270,6 +272,8 @@ public class FirebaseManager
         profile.put("userType", stringOrEmpty(snapshot.child("userType").getValue()));
         profile.put("designation", stringOrEmpty(snapshot.child("designation").getValue()));
         profile.put("semester", stringOrEmpty(snapshot.child("semester").getValue()));
+        profile.put("userId", stringOrEmpty(snapshot.child("userId").getValue()));
+        profile.put("email", stringOrEmpty(snapshot.child("email").getValue()));
         profile.put("id", snapshot.getKey());
         return profile;
     }

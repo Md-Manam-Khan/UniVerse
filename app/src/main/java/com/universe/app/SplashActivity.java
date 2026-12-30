@@ -22,5 +22,13 @@ public class SplashActivity extends BaseActivity
             Intent intent = new Intent(SplashActivity.this, MainMenuActivity.class);
             startActivity(intent);
         });
+
+        Button devContactButton = findViewById(R.id.devContactButton);
+        if (devContactButton != null) {
+            devContactButton.setOnClickListener(v -> {
+                Intent intent = new Intent(SplashActivity.this, DevContactActivity.class);
+                startActivity(intent);
+            });
+        }
     }
 }

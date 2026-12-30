@@ -3,7 +3,6 @@ package com.universe.app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.Switch;
 import android.widget.TextView;
 
 public class MainMenuActivity extends BaseActivity {
@@ -20,23 +19,6 @@ public class MainMenuActivity extends BaseActivity {
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
         noticeBox = findViewById(R.id.noticeBox);
-
-        Switch darkModeSwitch = findViewById(R.id.darkModeSwitch);
-        if (darkModeSwitch != null) {
-            darkModeSwitch.setChecked(darkModeManager.isDarkMode());
-            darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                darkModeManager.setDarkMode(isChecked);
-                recreate();
-            });
-        }
-
-        Button devContactButton = findViewById(R.id.devContactButton);
-        if (devContactButton != null) {
-            devContactButton.setOnClickListener(v -> {
-                Intent intent = new Intent(MainMenuActivity.this, DevContactActivity.class);
-                startActivity(intent);
-            });
-        }
 
         loadNotices();
 

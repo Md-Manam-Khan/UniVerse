@@ -34,7 +34,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/darkModeBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/logoutButton">
@@ -79,6 +79,16 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <TextView
+                    android:id="@+id/occupationLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Occupation"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_secondary" />
+
                 <Spinner
                     android:id="@+id/userTypeSpinner"
                     style="@style/UniVerseSpinner"
@@ -86,12 +96,32 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp" />
 
+                <TextView
+                    android:id="@+id/departmentLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Department"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_secondary" />
+
                 <Spinner
                     android:id="@+id/departmentSpinner"
                     style="@style/UniVerseSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp" />
+
+                <TextView
+                    android:id="@+id/designationOrSemesterLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Designation"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_secondary" />
 
                 <Spinner
                     android:id="@+id/designationOrSemesterSpinner"
@@ -106,26 +136,35 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    android:hint="Name" />
+                    android:hint="Full name"
+                    android:inputType="textPersonName" />
 
                 <EditText
-                    android:id="@+id/uidEditText"
+                    android:id="@+id/emailEditText"
                     style="@style/UniVerseInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    android:hint="User ID from Firebase Console"
+                    android:hint="Email"
+                    android:inputType="textEmailAddress" />
+
+                <EditText
+                    android:id="@+id/userIdEditText"
+                    style="@style/UniVerseInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:hint="User ID (letters, numbers, spaces, underscores, dots)"
                     android:inputType="textNoSuggestions" />
 
                 <EditText
-                    android:id="@+id/storyEditText"
+                    android:id="@+id/initialPasswordEditText"
                     style="@style/UniVerseInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    android:hint="Bio"
-                    android:minLines="3"
-                    android:gravity="top" />
+                    android:hint="Initial password (at least 8 characters)"
+                    android:inputType="textPassword" />
 
                 <Button
                     android:id="@+id/enterInfoButton"
@@ -134,8 +173,30 @@
                     android:layout_height="wrap_content"
                     android:text="Enter"
                     android:textSize="17sp" />
+
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/darkModeBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Switch
+            android:id="@+id/darkModeSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dark Mode"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:thumbTint="?attr/roleColor" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -17,18 +17,18 @@ Download the latest release and install the APK directly on an Android device.
 ### 👨‍💼 Admin
 
 * Admin login and dashboard, protected by Firebase Authentication
-* Add teacher and student profiles by user ID from the Firebase console
+* Add teacher and student accounts and profiles from the Admin Panel
 * Publish notices that appear in real time on users' home screens
 * Add teacher profiles
 * Add student profiles
-* Set department, designation/semester, name, and bio information
+* Set department, designation/semester, full name, email, user ID, and initial password
 * Notices and messages cannot be edited or deleted after they are created
 * Profiles cannot be deleted, but the name and bio can be updated by the owner
 
 ### 🎓 Students & Teachers
 
 * Log in with email and password from any device through Firebase Authentication
-* Accounts are created by the admin in the Firebase console, not by self sign-up
+* Accounts are created by the admin from the Add Info form in the Admin Panel, not by self sign-up
 * Search teachers by department and designation
 * Search students by department and semester
 * View user profiles
@@ -122,7 +122,7 @@ Run the application on an Android emulator or a physical Android device.
 
 ## 🔐 Accounts and Admin
 
-There are no default accounts in this project. The app has no sign-up screen. The admin creates every account in the Firebase console.
+There are no default accounts in this project. The app has no sign-up screen. The admin creates every student and teacher account from the Add Info form in the app.
 
 ### Admin setup
 
@@ -136,10 +136,10 @@ Now the admin can log in with **Admin Login** using that email and password.
 
 ### Adding a student or teacher
 
-1. In the Firebase console, open **Authentication → Users** and click **Add user**. Enter the person's email and a temporary password. Click **Add user**.
-2. Copy the **User UID** of the new user.
-3. In the app, log in as admin, open **Add Info**, and enter the User UID, name, bio, department and type.
-4. Give the person their email and password. They log in with **Student Login** or **Teacher Login**.
+1. In the app, log in as admin and open **Add Info**.
+2. Choose the type (Teacher or Student), department, designation or semester, full name, email, user ID, and initial password.
+3. Click **Enter**. The app creates the account and saves the profile.
+4. Give the person their user ID and password. They log in with **Student Login** or **Teacher Login**.
 
 To remove a person, delete the user in **Authentication → Users** and delete the profile node in **Realtime Database → Data**.
 

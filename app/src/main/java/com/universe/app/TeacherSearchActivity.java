@@ -57,6 +57,7 @@ public class TeacherSearchActivity extends BaseActivity
             intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", teacher.get("name"));
             intent.putExtra("story", teacher.get("story"));
+            intent.putExtra("userId", teacher.get("userId"));
             intent.putExtra("profileKey", teacher.get("key"));
             intent.putExtra("currentUserName", currentUserName);
             intent.putExtra("currentUserProfileKey", currentUserProfileKey);

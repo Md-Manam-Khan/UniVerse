@@ -1,5 +1,6 @@
 package com.universe.app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -13,7 +14,7 @@ public class ProfileEditActivity extends BaseActivity {
 
     private EditText nameEditText;
     private EditText storyEditText;
-    private EditText currentPasswordEditText;
+    private EditText userIdEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
     private AuthManager authManager;
@@ -31,8 +32,9 @@ public class ProfileEditActivity extends BaseActivity {
 
         nameEditText = findViewById(R.id.editNameEditText);
         storyEditText = findViewById(R.id.editStoryEditText);
-        currentPasswordEditText = findViewById(R.id.currentPasswordEditText);
+        userIdEditText = findViewById(R.id.userIdEditText);
         Button backButton = findViewById(R.id.backButton);
+        Button editPasswordButton = findViewById(R.id.editPasswordButton);
         Button saveButton = findViewById(R.id.saveButton);
 
         loadProfile();
@@ -41,12 +43,18 @@ public class ProfileEditActivity extends BaseActivity {
             finish();
         });
 
+        editPasswordButton.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileEditActivity.this, ChangePasswordActivity.class);
+            intent.putExtra("profileKey", profileKey);
+            intent.putExtra("userType", getIntent().getStringExtra("userType"));
+            startActivity(intent);
+        });
+
         saveButton.setOnClickListener(v -> {
             String name = nameEditText.getText().toString().trim();
             String story = storyEditText.getText().toString().trim();
-            String currentPassword = currentPasswordEditText.getText().toString();
 
-            if (name.isEmpty() || story.isEmpty() || currentPassword.isEmpty()) {
+            if (name.isEmpty() || story.isEmpty()) {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -59,18 +67,7 @@ public class ProfileEditActivity extends BaseActivity {
                 return;
             }
             saveButton.setEnabled(false);
-            authManager.reauthenticate(currentPassword, new AuthManager.AuthListener() {
-                @Override
-                public void onSuccess() {
-                    saveProfile(saveButton, name, story);
-                }
-
-                @Override
-                public void onError(String message) {
-                    saveButton.setEnabled(true);
-                    Toast.makeText(ProfileEditActivity.this, message, Toast.LENGTH_SHORT).show();
-                }
-            });
+            saveProfile(saveButton, name, story);
         });
     }
 
@@ -114,6 +111,9 @@ public class ProfileEditActivity extends BaseActivity {
         if (profile != null) {
             nameEditText.setText(profile.get("name"));
             storyEditText.setText(profile.get("story"));
+            if (userIdEditText != null) {
+                userIdEditText.setText(profile.get("userId"));
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package com.universe.app;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Switch;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -37,6 +38,17 @@ public abstract class BaseActivity extends AppCompatActivity
     {
         super.onPostCreate(savedInstanceState);
         applyKeyboardResize();
+        setupDarkModeSwitch();
+    }
+    private void setupDarkModeSwitch() 
+    {
+        View toggle = findViewById(R.id.darkModeSwitch);
+        if (toggle instanceof Switch) 
+        {
+            Switch darkModeSwitch = (Switch) toggle;
+            darkModeSwitch.setChecked(darkModeManager.isDarkMode());
+            darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> darkModeManager.setDarkMode(isChecked));
+        }
     }
     private void applyKeyboardResize() 
     {
@@ -51,11 +63,16 @@ public abstract class BaseActivity extends AppCompatActivity
         int initialPaddingTop = root.getPaddingTop();
         int initialPaddingRight = root.getPaddingRight();
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            int imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-            int navHeight = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            int extraBottom = Math.max(imeHeight - navHeight, 0);
-            v.setPadding(initialPaddingLeft, initialPaddingTop, initialPaddingRight, initialPaddingBottom + extraBottom);
-            return insets;
+            int barsType = WindowInsetsCompat.Type.systemBars();
+            int imeType = WindowInsetsCompat.Type.ime();
+            int barsLeft = insets.getInsets(barsType).left;
+            int barsTop = insets.getInsets(barsType).top;
+            int barsRight = insets.getInsets(barsType).right;
+            int barsBottom = insets.getInsets(barsType).bottom;
+            int imeBottom = insets.getInsets(imeType).bottom;
+            int bottom = Math.max(barsBottom, imeBottom);
+            v.setPadding(initialPaddingLeft + barsLeft, initialPaddingTop + barsTop, initialPaddingRight + barsRight, initialPaddingBottom + bottom);
+            return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(root);
     }

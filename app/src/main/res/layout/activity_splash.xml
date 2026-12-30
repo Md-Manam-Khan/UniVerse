@@ -38,7 +38,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="BAUST Khulna"
+        android:text="Connect.Socialize.Grow"
         android:textSize="16sp"
         android:textColor="@color/text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
@@ -57,5 +57,35 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/splashSubtitle" />
+
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/surface_alt"
+        android:padding="12dp"
+        android:gravity="center_vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Switch
+            android:id="@+id/darkModeSwitch"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Dark Mode"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:thumbTint="?attr/roleColor" />
+
+        <Button
+            android:id="@+id/devContactButton"
+            style="@style/UniVerseButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dev Contact" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

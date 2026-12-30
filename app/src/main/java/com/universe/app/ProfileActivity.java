@@ -15,14 +15,17 @@ public class ProfileActivity extends BaseActivity {
 
         String name = getIntent().getStringExtra("name");
         String story = getIntent().getStringExtra("story");
+        String userId = getIntent().getStringExtra("userId");
         String profileKey = getIntent().getStringExtra("profileKey");
 
         TextView nameTextView = findViewById(R.id.nameTextView);
+        TextView userIdTextView = findViewById(R.id.userIdTextView);
         TextView storyTextView = findViewById(R.id.storyTextView);
         Button logoutButton = findViewById(R.id.logoutButton);
         Button chatButton = findViewById(R.id.chatButton);
 
         nameTextView.setText(name != null ? name : "Name");
+        userIdTextView.setText("User ID: " + (userId != null && !userId.isEmpty() ? userId : "-"));
         storyTextView.setText(story != null ? story : "Story");
 
         logoutButton.setOnClickListener(v -> {

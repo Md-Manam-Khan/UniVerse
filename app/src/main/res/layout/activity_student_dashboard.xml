@@ -37,35 +37,6 @@
             android:text="Profile" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/actionsRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/headerRow">
-
-        <Button
-            android:id="@+id/changeNameButton"
-            style="@style/UniVerseButton.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:text="Change Name" />
-
-        <Button
-            android:id="@+id/changePasswordButton"
-            style="@style/UniVerseButton.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:text="Change Password" />
-    </LinearLayout>
-
     <TextView
         android:id="@+id/messageNotificationBox"
         android:layout_width="match_parent"
@@ -79,17 +50,16 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/actionsRow" />
+        app:layout_constraintTop_toBottomOf="@+id/headerRow" />
 
     <LinearLayout
         android:id="@+id/mainActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:layout_marginBottom="24dp"
         android:orientation="horizontal"
         android:gravity="center"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/darkModeBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/messageNotificationBox">
@@ -113,6 +83,27 @@
             android:layout_marginStart="8dp"
             android:text="Student"
             android:textSize="22sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/darkModeBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Switch
+            android:id="@+id/darkModeSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dark Mode"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:thumbTint="?attr/roleColor" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -22,8 +22,6 @@ public class TeacherDashboardActivity extends BaseActivity
             teacherName = "Teacher";
         }
         Button logoutButton = findViewById(R.id.logoutButton);
-        Button changePasswordButton = findViewById(R.id.changePasswordButton);
-        Button changeNameButton = findViewById(R.id.changeNameButton);
         Button teacherButton = findViewById(R.id.teacherButton);
         Button studentButton = findViewById(R.id.studentButton);
         Button profileButton = findViewById(R.id.profileButton);
@@ -55,19 +53,6 @@ public class TeacherDashboardActivity extends BaseActivity
             intent.putExtra("userType", "Teacher");
             intent.putExtra("currentUserName", teacherName);
             intent.putExtra("currentUserProfileKey", profileKey);
-            startActivity(intent);
-        });
-        changePasswordButton.setOnClickListener(v -> {
-            Intent intent = new Intent(TeacherDashboardActivity.this, ChangePasswordActivity.class);
-            intent.putExtra("profileKey", profileKey);
-            intent.putExtra("userType", "Teacher");
-            intent.putExtra("currentName", teacherName);
-            startActivity(intent);
-        });
-        changeNameButton.setOnClickListener(v -> {
-            Intent intent = new Intent(TeacherDashboardActivity.this, ChangeNameActivity.class);
-            intent.putExtra("profileKey", profileKey);
-            intent.putExtra("userType", "Teacher");
             startActivity(intent);
         });
         profileButton.setOnClickListener(v -> {

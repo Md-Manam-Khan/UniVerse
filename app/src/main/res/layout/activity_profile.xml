@@ -22,7 +22,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
         android:layout_marginBottom="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/chatButton"
+        app:layout_constraintBottom_toTopOf="@+id/darkModeSwitch"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/logoutButton">
@@ -38,11 +38,20 @@
                 android:id="@+id/nameTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="4dp"
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:textColor="?attr/roleColor"
                 android:text="Name" />
+
+            <TextView
+                android:id="@+id/userIdTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:textSize="15sp"
+                android:textColor="@color/text_secondary"
+                android:text="User ID" />
 
             <TextView
                 android:id="@+id/storyTextView"
@@ -54,6 +63,19 @@
                 android:text="Bio" />
         </LinearLayout>
     </ScrollView>
+
+    <Switch
+        android:id="@+id/darkModeSwitch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="Dark Mode"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold"
+        android:thumbTint="?attr/roleColor"
+        app:layout_constraintBottom_toTopOf="@+id/chatButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <Button
         android:id="@+id/chatButton"

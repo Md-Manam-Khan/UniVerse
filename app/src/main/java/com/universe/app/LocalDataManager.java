@@ -94,6 +94,8 @@ public class LocalDataManager {
                     result.put("name", profile.optString("name", ""));
                     result.put("story", profile.optString("story", ""));
                     result.put("userType", profile.optString("userType", ""));
+                    result.put("userId", profile.optString("userId", ""));
+                    result.put("email", profile.optString("email", ""));
                     return result;
                 }
             }
@@ -115,6 +117,7 @@ public class LocalDataManager {
                     Map<String, String> teacher = new HashMap<>();
                     teacher.put("name", profile.optString("name", ""));
                     teacher.put("story", profile.optString("story", ""));
+                    teacher.put("userId", profile.optString("userId", ""));
                     teacher.put("key", profile.optString("id", ""));
                     result.add(teacher);
                 }
@@ -137,6 +140,7 @@ public class LocalDataManager {
                     Map<String, String> student = new HashMap<>();
                     student.put("name", profile.optString("name", ""));
                     student.put("story", profile.optString("story", ""));
+                    student.put("userId", profile.optString("userId", ""));
                     student.put("key", profile.optString("id", ""));
                     result.add(student);
                 }
@@ -158,6 +162,8 @@ public class LocalDataManager {
                 o.put("userType", p.get("userType"));
                 o.put("designation", p.get("designation"));
                 o.put("semester", p.get("semester"));
+                o.put("userId", p.get("userId") == null ? "" : p.get("userId"));
+                o.put("email", p.get("email") == null ? "" : p.get("email"));
                 o.put("id", p.get("id"));
                 arr.put(o);
             }
