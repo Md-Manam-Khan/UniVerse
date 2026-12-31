@@ -19,6 +19,7 @@ public class GroupsActivity extends BaseActivity
     private final List<Map<String, String>> allGroups = new ArrayList<>();
     private String currentUserName;
     private String userType;
+    private FirebaseManager.ListenerHandle groupsListener;
     @Override
     protected void onCreate(Bundle savedInstanceState) 
     {
@@ -68,9 +69,18 @@ public class GroupsActivity extends BaseActivity
             names.add(group.get("name"));
         }
     }
+    @Override
+    protected void onDestroy() 
+    {
+        if (groupsListener != null) 
+        {
+            groupsListener.remove();
+        }
+        super.onDestroy();
+    }
     private void loadCustomGroups() 
     {
-        firebaseManager.listenForGroups(new FirebaseManager.GroupsListener() 
+        groupsListener = firebaseManager.listenForGroups(new FirebaseManager.GroupsListener() 
         {
             @Override
             public void onResult(List<Map<String, String>> groups) 

@@ -86,6 +86,12 @@ public class TeacherSearchActivity extends BaseActivity
             intent.putExtra("name", teacher.get("name"));
             intent.putExtra("story", teacher.get("story"));
             intent.putExtra("userId", teacher.get("userId"));
+            intent.putExtra("photo", teacher.get("photo"));
+            intent.putExtra("contact", teacher.get("contact"));
+            intent.putExtra("roll", teacher.get("roll"));
+            intent.putExtra("semester", teacher.get("semester"));
+            intent.putExtra("cgpa", teacher.get("cgpa"));
+            intent.putExtra("cgpaVisible", teacher.get("cgpaVisible"));
             intent.putExtra("profileKey", teacher.get("key"));
             intent.putExtra("currentUserName", currentUserName);
             intent.putExtra("currentUserProfileKey", currentUserProfileKey);
@@ -98,7 +104,7 @@ public class TeacherSearchActivity extends BaseActivity
             @Override
             public void onResult(List<Map<String, String>> profiles)
             {
-                dataManager.importProfiles(profiles);
+                dataManager.replaceProfiles(profiles);
                 runSearch();
             }
             @Override

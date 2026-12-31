@@ -71,7 +71,8 @@ public abstract class BaseActivity extends AppCompatActivity
             int barsBottom = insets.getInsets(barsType).bottom;
             int imeBottom = insets.getInsets(imeType).bottom;
             int bottom = Math.max(barsBottom, imeBottom);
-            v.setPadding(initialPaddingLeft + barsLeft, initialPaddingTop + barsTop, initialPaddingRight + barsRight, initialPaddingBottom + bottom);
+            int extraTop = Math.round(12 * v.getResources().getDisplayMetrics().density);
+            v.setPadding(initialPaddingLeft + barsLeft, initialPaddingTop + barsTop + extraTop, initialPaddingRight + barsRight, initialPaddingBottom + bottom);
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(root);

@@ -47,32 +47,74 @@
                 android:contentDescription="Profile photo" />
 
             <TextView
+                android:id="@+id/profileHeaderTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:gravity="center"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="?attr/roleColor"
+                android:text="@string/profile_header_placeholder" />
+
+            <TextView
                 android:id="@+id/nameTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="?attr/roleColor"
-                android:text="Name" />
+                android:layout_marginBottom="8dp"
+                android:textSize="17sp"
+                android:textColor="@color/text_primary"
+                android:text="Full name: -" />
 
             <TextView
-                android:id="@+id/userIdTextView"
+                android:id="@+id/contactTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:textSize="15sp"
-                android:textColor="@color/text_secondary"
-                android:text="User ID" />
+                android:layout_marginBottom="8dp"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:text="Contact number: -" />
+
+            <TextView
+                android:id="@+id/uidTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:text="UID: -" />
+
+            <TextView
+                android:id="@+id/cgpaTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:text="CGPA: -"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/storyTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:textSize="17sp"
                 android:textColor="@color/text_primary"
                 android:lineSpacingExtra="4dp"
-                android:text="Bio" />
+                android:text="Bio: -" />
+
+            <Switch
+                android:id="@+id/saveLoginSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Save login"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:thumbTint="?attr/roleColor"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 

@@ -9,6 +9,7 @@ public class TeacherDashboardActivity extends BaseActivity
     private String teacherName;
     private String profileKey;
     private LocalDataManager dataManager;
+    private FirebaseManager.ListenerHandle notificationListener;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -32,15 +33,33 @@ public class TeacherDashboardActivity extends BaseActivity
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
         FirebaseManager firebaseManager = new FirebaseManager();
-        final String[] lastNotifiedSender = {null};
-        firebaseManager.listenForLatestIncomingMessage(profileKey, (senderName, messageText) -> {
+        final long[] lastNotifiedTimestamp = {dataManager.getLastNotifiedTimestamp(profileKey)};
+        final boolean[] firstSnapshot = {true};
+        notificationListener = firebaseManager.listenForLatestIncomingMessage(profileKey, (senderName, timestamp) -> {
+            boolean isFirst = firstSnapshot[0];
+            firstSnapshot[0] = false;
+            if (isFirst)
+            {
+                if (senderName != null && timestamp > lastNotifiedTimestamp[0])
+                {
+                    lastNotifiedTimestamp[0] = timestamp;
+                    dataManager.setLastNotifiedTimestamp(profileKey, timestamp);
+                }
+                if (senderName != null)
+                {
+                    messageNotificationBox.setVisibility(android.view.View.VISIBLE);
+                    messageNotificationBox.setText(senderName + " texted you");
+                }
+                return;
+            }
             if (senderName != null)
             {
                 messageNotificationBox.setVisibility(android.view.View.VISIBLE);
                 messageNotificationBox.setText(senderName + " texted you");
-                if (!senderName.equals(lastNotifiedSender[0]))
+                if (timestamp > lastNotifiedTimestamp[0])
                 {
-                    lastNotifiedSender[0] = senderName;
+                    lastNotifiedTimestamp[0] = timestamp;
+                    dataManager.setLastNotifiedTimestamp(profileKey, timestamp);
                     NotificationHelper.showMessageNotification(this, senderName);
                 }
             }
@@ -92,5 +111,14 @@ public class TeacherDashboardActivity extends BaseActivity
                 teacherName = latestName;
             }
         }
+    }
+    @Override
+    protected void onDestroy()
+    {
+        if (notificationListener != null)
+        {
+            notificationListener.remove();
+        }
+        super.onDestroy();
     }
 }

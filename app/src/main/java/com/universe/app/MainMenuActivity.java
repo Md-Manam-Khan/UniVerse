@@ -8,15 +8,14 @@ import android.widget.TextView;
 public class MainMenuActivity extends BaseActivity {
 
     private TextView noticeBox;
-    private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
+    private FirebaseManager.ListenerHandle noticeListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main_menu);
 
-        dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
         noticeBox = findViewById(R.id.noticeBox);
 
@@ -49,6 +48,14 @@ public class MainMenuActivity extends BaseActivity {
     }
 
     private void loadNotices() {
-        firebaseManager.listenForLatestNotice(notice -> noticeBox.setText(notice));
+        noticeListener = firebaseManager.listenForLatestNotice(notice -> noticeBox.setText(notice));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (noticeListener != null) {
+            noticeListener.remove();
+        }
+        super.onDestroy();
     }
 }

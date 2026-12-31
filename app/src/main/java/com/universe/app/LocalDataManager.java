@@ -17,12 +17,42 @@ public class LocalDataManager {
     private static final String KEY_NOTICES = "notices";
     private static final String KEY_PROFILES = "profiles";
     private static final String KEY_MESSAGES_PREFIX = "messages_";
+    private static final String KEY_SAVE_LOGIN_PREFIX = "save_login_";
+    private static final String KEY_NOTIFIED_PREFIX = "last_notified_";
 
     private SharedPreferences prefs;
 
     public LocalDataManager(Context context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().remove("students").remove("admin_name").remove("admin_password").apply();
+    }
+
+    public boolean isSaveLoginEnabled(String profileKey) {
+        if (profileKey == null || profileKey.isEmpty()) {
+            return true;
+        }
+        return prefs.getBoolean(KEY_SAVE_LOGIN_PREFIX + profileKey, true);
+    }
+
+    public void setSaveLoginEnabled(String profileKey, boolean enabled) {
+        if (profileKey == null || profileKey.isEmpty()) {
+            return;
+        }
+        prefs.edit().putBoolean(KEY_SAVE_LOGIN_PREFIX + profileKey, enabled).apply();
+    }
+
+    public long getLastNotifiedTimestamp(String profileKey) {
+        if (profileKey == null || profileKey.isEmpty()) {
+            return 0;
+        }
+        return prefs.getLong(KEY_NOTIFIED_PREFIX + profileKey, 0);
+    }
+
+    public void setLastNotifiedTimestamp(String profileKey, long timestamp) {
+        if (profileKey == null || profileKey.isEmpty()) {
+            return;
+        }
+        prefs.edit().putLong(KEY_NOTIFIED_PREFIX + profileKey, timestamp).apply();
     }
 
     public void saveNotice(String message, String date, long timestamp) {
@@ -50,24 +80,7 @@ public class LocalDataManager {
         }
     }
 
-    public void updateProfileName(String profileKey, String name) {
-        try {
-            JSONArray profiles = getProfilesArray();
-            JSONArray updatedProfiles = new JSONArray();
-            for (int i = 0; i < profiles.length(); i++) {
-                JSONObject profile = profiles.getJSONObject(i);
-                if (profile.optString("id", "").equals(profileKey)) {
-                    profile.put("name", name);
-                }
-                updatedProfiles.put(profile);
-            }
-            prefs.edit().putString(KEY_PROFILES, updatedProfiles.toString()).apply();
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void updateProfile(String profileKey, String name, String story, String userId, String photo) {
+    public void updateProfile(String profileKey, String name, String story, String userId, String photo, String cgpa, boolean cgpaVisible) {
         try {
             JSONArray profiles = getProfilesArray();
             JSONArray updatedProfiles = new JSONArray();
@@ -78,6 +91,25 @@ public class LocalDataManager {
                     profile.put("story", story);
                     profile.put("userId", userId == null ? "" : userId);
                     profile.put("photo", photo == null ? "" : photo);
+                    profile.put("cgpa", cgpa == null ? "" : cgpa);
+                    profile.put("cgpaVisible", cgpaVisible ? "true" : "false");
+                }
+                updatedProfiles.put(profile);
+            }
+            prefs.edit().putString(KEY_PROFILES, updatedProfiles.toString()).apply();
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateProfileSemester(String profileKey, String semester) {
+        try {
+            JSONArray profiles = getProfilesArray();
+            JSONArray updatedProfiles = new JSONArray();
+            for (int i = 0; i < profiles.length(); i++) {
+                JSONObject profile = profiles.getJSONObject(i);
+                if (profile.optString("id", "").equals(profileKey)) {
+                    profile.put("semester", semester == null ? "" : semester);
                 }
                 updatedProfiles.put(profile);
             }
@@ -101,6 +133,10 @@ public class LocalDataManager {
                     result.put("designation", profile.optString("designation", ""));
                     result.put("semester", profile.optString("semester", ""));
                     result.put("userId", profile.optString("userId", ""));
+                    result.put("contact", profile.optString("contact", ""));
+                    result.put("roll", profile.optString("roll", ""));
+                    result.put("cgpa", profile.optString("cgpa", ""));
+                    result.put("cgpaVisible", profile.optString("cgpaVisible", "false"));
                     result.put("email", profile.optString("email", ""));
                     result.put("photo", profile.optString("photo", ""));
                     result.put("id", profile.optString("id", ""));
@@ -126,6 +162,12 @@ public class LocalDataManager {
                     teacher.put("name", profile.optString("name", ""));
                     teacher.put("story", profile.optString("story", ""));
                     teacher.put("userId", profile.optString("userId", ""));
+                    teacher.put("userType", profile.optString("userType", ""));
+                    teacher.put("semester", profile.optString("semester", ""));
+                    teacher.put("contact", profile.optString("contact", ""));
+                    teacher.put("roll", profile.optString("roll", ""));
+                    teacher.put("cgpa", profile.optString("cgpa", ""));
+                    teacher.put("cgpaVisible", profile.optString("cgpaVisible", "false"));
                     teacher.put("photo", profile.optString("photo", ""));
                     teacher.put("key", profile.optString("id", ""));
                     result.add(teacher);
@@ -150,6 +192,12 @@ public class LocalDataManager {
                     student.put("name", profile.optString("name", ""));
                     student.put("story", profile.optString("story", ""));
                     student.put("userId", profile.optString("userId", ""));
+                    student.put("userType", profile.optString("userType", ""));
+                    student.put("semester", profile.optString("semester", ""));
+                    student.put("contact", profile.optString("contact", ""));
+                    student.put("roll", profile.optString("roll", ""));
+                    student.put("cgpa", profile.optString("cgpa", ""));
+                    student.put("cgpaVisible", profile.optString("cgpaVisible", "false"));
                     student.put("photo", profile.optString("photo", ""));
                     student.put("key", profile.optString("id", ""));
                     result.add(student);
@@ -180,6 +228,10 @@ public class LocalDataManager {
                 o.put("designation", p.get("designation") == null ? "" : p.get("designation"));
                 o.put("semester", p.get("semester") == null ? "" : p.get("semester"));
                 o.put("userId", p.get("userId") == null ? "" : p.get("userId"));
+                o.put("contact", p.get("contact") == null ? "" : p.get("contact"));
+                o.put("roll", p.get("roll") == null ? "" : p.get("roll"));
+                o.put("cgpa", p.get("cgpa") == null ? "" : p.get("cgpa"));
+                o.put("cgpaVisible", p.get("cgpaVisible") == null ? "false" : p.get("cgpaVisible"));
                 o.put("email", p.get("email") == null ? "" : p.get("email"));
                 o.put("photo", p.get("photo") == null ? "" : p.get("photo"));
                 String id = p.get("id") == null ? "" : p.get("id");
@@ -195,6 +247,33 @@ public class LocalDataManager {
             JSONArray arr = new JSONArray();
             for (JSONObject profile : merged) {
                 arr.put(profile);
+            }
+            prefs.edit().putString(KEY_PROFILES, arr.toString()).apply();
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void replaceProfiles(List<Map<String, String>> profiles) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (Map<String, String> p : profiles) {
+                JSONObject o = new JSONObject();
+                o.put("name", p.get("name") == null ? "" : p.get("name"));
+                o.put("story", p.get("story") == null ? "" : p.get("story"));
+                o.put("department", p.get("department") == null ? "" : p.get("department"));
+                o.put("userType", p.get("userType") == null ? "" : p.get("userType"));
+                o.put("designation", p.get("designation") == null ? "" : p.get("designation"));
+                o.put("semester", p.get("semester") == null ? "" : p.get("semester"));
+                o.put("userId", p.get("userId") == null ? "" : p.get("userId"));
+                o.put("contact", p.get("contact") == null ? "" : p.get("contact"));
+                o.put("roll", p.get("roll") == null ? "" : p.get("roll"));
+                o.put("cgpa", p.get("cgpa") == null ? "" : p.get("cgpa"));
+                o.put("cgpaVisible", p.get("cgpaVisible") == null ? "false" : p.get("cgpaVisible"));
+                o.put("email", p.get("email") == null ? "" : p.get("email"));
+                o.put("photo", p.get("photo") == null ? "" : p.get("photo"));
+                o.put("id", p.get("id") == null ? "" : p.get("id"));
+                arr.put(o);
             }
             prefs.edit().putString(KEY_PROFILES, arr.toString()).apply();
         } catch (JSONException e) {

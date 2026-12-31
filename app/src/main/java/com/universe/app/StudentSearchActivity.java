@@ -84,6 +84,12 @@ public class StudentSearchActivity extends BaseActivity
             intent.putExtra("name", student.get("name"));
             intent.putExtra("story", student.get("story"));
             intent.putExtra("userId", student.get("userId"));
+            intent.putExtra("photo", student.get("photo"));
+            intent.putExtra("contact", student.get("contact"));
+            intent.putExtra("roll", student.get("roll"));
+            intent.putExtra("semester", student.get("semester"));
+            intent.putExtra("cgpa", student.get("cgpa"));
+            intent.putExtra("cgpaVisible", student.get("cgpaVisible"));
             intent.putExtra("profileKey", student.get("key"));
             intent.putExtra("currentUserName", currentUserName);
             intent.putExtra("currentUserProfileKey", currentUserProfileKey);
@@ -95,7 +101,7 @@ public class StudentSearchActivity extends BaseActivity
         firebaseManager.fetchAllProfiles(new FirebaseManager.ProfilesListener() {
             @Override
             public void onResult(List<Map<String, String>> profiles) {
-                dataManager.importProfiles(profiles);
+                dataManager.replaceProfiles(profiles);
                 runSearch();
             }
             @Override

@@ -73,6 +73,25 @@
                 android:text="Analytics" />
 
             <Button
+                android:id="@+id/myProfileButton"
+                style="@style/UniVerseButton.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="My Profile" />
+
+            <Switch
+                android:id="@+id/saveLoginSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Save login"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:thumbTint="?attr/roleColor" />
+
+            <Button
                 android:id="@+id/addInfoButton"
                 style="@style/UniVerseButton.Outlined"
                 android:layout_width="match_parent"
@@ -163,6 +182,24 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
                     android:hint="User ID (letters, numbers, spaces, underscores, dots)"
+                    android:inputType="textNoSuggestions" />
+
+                <EditText
+                    android:id="@+id/contactEditText"
+                    style="@style/UniVerseInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:hint="Contact number"
+                    android:inputType="phone" />
+
+                <EditText
+                    android:id="@+id/rollEditText"
+                    style="@style/UniVerseInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:hint="UID (roll number, for students)"
                     android:inputType="textNoSuggestions" />
 
                 <EditText

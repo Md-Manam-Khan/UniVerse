@@ -7,10 +7,12 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 public class AdminDashboardActivity extends BaseActivity
 {
     private EditText messageEditText;
@@ -22,6 +24,8 @@ public class AdminDashboardActivity extends BaseActivity
     private EditText nameEditText;
     private EditText emailEditText;
     private EditText userIdEditText;
+    private EditText contactEditText;
+    private EditText rollEditText;
     private EditText initialPasswordEditText;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
@@ -62,15 +66,45 @@ public class AdminDashboardActivity extends BaseActivity
         nameEditText = findViewById(R.id.nameEditText);
         emailEditText = findViewById(R.id.emailEditText);
         userIdEditText = findViewById(R.id.userIdEditText);
+        contactEditText = findViewById(R.id.contactEditText);
+        rollEditText = findViewById(R.id.rollEditText);
         initialPasswordEditText = findViewById(R.id.initialPasswordEditText);
         Button logoutButton = findViewById(R.id.logoutButton);
         Button sendButton = findViewById(R.id.sendButton);
         Button analyticsButton = findViewById(R.id.analyticsButton);
+        Button myProfileButton = findViewById(R.id.myProfileButton);
+        Switch saveLoginSwitch = findViewById(R.id.saveLoginSwitch);
+        String sessionUid = authManager.getCurrentUid();
+        if (sessionUid != null) 
+        {
+            saveLoginSwitch.setChecked(dataManager.isSaveLoginEnabled(sessionUid));
+            saveLoginSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> dataManager.setSaveLoginEnabled(sessionUid, isChecked));
+        }
         Button addInfoButton = findViewById(R.id.addInfoButton);
         Button enterInfoButton = findViewById(R.id.enterInfoButton);
         analyticsButton.setOnClickListener(v -> {
             Intent intent = new Intent(AdminDashboardActivity.this, AnalyticsActivity.class);
             startActivity(intent);
+        });
+        myProfileButton.setOnClickListener(v -> {
+            String adminUid = authManager.getCurrentUid();
+            firebaseManager.fetchProfileByUid(adminUid, new FirebaseManager.ProfileListener() {
+                @Override
+                public void onResult(Map<String, String> profile) {
+                    if (profile == null) {
+                        Toast.makeText(AdminDashboardActivity.this, "No profile found for this admin account.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Intent intent = new Intent(AdminDashboardActivity.this, ProfileEditActivity.class);
+                    intent.putExtra("profileKey", adminUid);
+                    intent.putExtra("userType", "Admin");
+                    startActivity(intent);
+                }
+                @Override
+                public void onError() {
+                    Toast.makeText(AdminDashboardActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
         ArrayAdapter<String> userTypeAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"Teacher", "Student"});
         userTypeAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
@@ -157,8 +191,10 @@ public class AdminDashboardActivity extends BaseActivity
             String name = nameEditText.getText().toString().trim();
             String email = emailEditText.getText().toString().trim();
             String userId = userIdEditText.getText().toString().trim();
+            String contact = contactEditText.getText().toString().trim();
+            String roll = rollEditText.getText().toString().trim();
             String initialPassword = initialPasswordEditText.getText().toString();
-            if (name.isEmpty() || email.isEmpty() || userId.isEmpty() || initialPassword.isEmpty())
+            if (name.isEmpty() || email.isEmpty() || userId.isEmpty() || contact.isEmpty() || initialPassword.isEmpty())
             {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
                 return;
@@ -173,6 +209,21 @@ public class AdminDashboardActivity extends BaseActivity
                     Toast.makeText(this, "User ID must be 3 to 30 letters, numbers, spaces, underscores or dots", Toast.LENGTH_SHORT).show();
                     return;
                 }
+            if (!StudentInfo.isValidContact(contact))
+            {
+                Toast.makeText(this, "Contact number must be 7 to 20 digits", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (userType.equals("Student") && roll.isEmpty())
+            {
+                Toast.makeText(this, "Please enter the UID (roll number)", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!roll.isEmpty() && !StudentInfo.isValidRoll(roll))
+            {
+                Toast.makeText(this, "UID must be 3 to 30 letters or numbers", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (initialPassword.length() < 8 || initialPassword.length() > 128)
             {
                 Toast.makeText(this, "Password must be 8 to 128 characters", Toast.LENGTH_SHORT).show();
@@ -191,7 +242,7 @@ public class AdminDashboardActivity extends BaseActivity
                 @Override
                 public void onSuccess(String newUid)
                 {
-                    firebaseManager.saveProfile(newUid, name, "", department, userType, designation, semester, userId, email, new FirebaseManager.ActionListener()
+                    firebaseManager.saveProfile(newUid, name, "", department, userType, designation, semester, userId, contact, roll, email, new FirebaseManager.ActionListener()
                     {
                         @Override
                         public void onSuccess()
@@ -200,6 +251,8 @@ public class AdminDashboardActivity extends BaseActivity
                             nameEditText.setText("");
                             emailEditText.setText("");
                             userIdEditText.setText("");
+                            contactEditText.setText("");
+                            rollEditText.setText("");
                             initialPasswordEditText.setText("");
                             Toast.makeText(AdminDashboardActivity.this, "Account created! Verification email sent.", Toast.LENGTH_SHORT).show();
                         }

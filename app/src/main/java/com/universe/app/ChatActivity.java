@@ -46,6 +46,7 @@ public class ChatActivity extends BaseActivity
     private boolean isGroup;
     private MessageAdapter adapter;
     private List<Map<String, String>> messages;
+    private FirebaseManager.ListenerHandle messageListenerHandle;
     @Override
     protected void onCreate(Bundle savedInstanceState) 
     {
@@ -89,6 +90,26 @@ public class ChatActivity extends BaseActivity
         cacheKey = conversationKey;
         firebaseManager = new FirebaseManager();
         dataManager = new LocalDataManager(this);
+        Map<String, String> cachedProfile = dataManager.getProfileByKey(currentUserProfileKey);
+        if (cachedProfile != null && cachedProfile.get("name") != null && !cachedProfile.get("name").isEmpty())
+        {
+            currentUserName = cachedProfile.get("name");
+        }
+        firebaseManager.fetchProfileByUid(currentUserProfileKey, new FirebaseManager.ProfileListener()
+        {
+            @Override
+            public void onResult(Map<String, String> profile)
+            {
+                if (profile != null && profile.get("name") != null && !profile.get("name").isEmpty())
+                {
+                    currentUserName = profile.get("name");
+                }
+            }
+            @Override
+            public void onError()
+            {
+            }
+        });
         messages = new ArrayList<>();
         messageEditText = findViewById(R.id.messageEditText);
         messagesRecyclerView = findViewById(R.id.messagesRecyclerView);
@@ -111,20 +132,30 @@ public class ChatActivity extends BaseActivity
                 scrollToBottom();
             }
         });
-        FirebaseManager.MessageListener messageListener = newMessages -> {
-            messages.clear();
-            messages.addAll(newMessages);
-            adapter.notifyDataSetChanged();
-            dataManager.saveMessages(cacheKey, messages);
-            scrollToBottom();
+        FirebaseManager.MessageListener messageListener = new FirebaseManager.MessageListener() 
+        {
+            @Override
+            public void onMessagesChanged(List<Map<String, String>> newMessages) 
+            {
+                messages.clear();
+                messages.addAll(newMessages);
+                adapter.notifyDataSetChanged();
+                dataManager.saveMessages(cacheKey, messages);
+                scrollToBottom();
+            }
+            @Override
+            public void onError() 
+            {
+                Toast.makeText(ChatActivity.this, "Could not load messages. Check your connection.", Toast.LENGTH_SHORT).show();
+            }
         };
         if (isGroup) 
         {
-            firebaseManager.listenForGroupMessages(groupId, messageListener);
+            messageListenerHandle = firebaseManager.listenForGroupMessages(groupId, messageListener);
         }
         else 
         {
-            firebaseManager.listenForMessages(conversationKey, messageListener);
+            messageListenerHandle = firebaseManager.listenForMessages(conversationKey, messageListener);
         }
         ActivityResultLauncher<String> imagePicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
             if (uri != null) 
@@ -369,6 +400,15 @@ public class ChatActivity extends BaseActivity
         {
             Toast.makeText(this, "Could not open file", Toast.LENGTH_SHORT).show();
         }
+    }
+    @Override
+    protected void onDestroy() 
+    {
+        if (messageListenerHandle != null) 
+        {
+            messageListenerHandle.remove();
+        }
+        super.onDestroy();
     }
     private class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageViewHolder> 
     {

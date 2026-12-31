@@ -64,12 +64,22 @@ public final class SearchUtils
             return "";
         }
         String userId = profile.get("userId");
+        String label;
         if (userId != null && !userId.isEmpty())
         {
-            return userId;
+            label = userId;
         }
-        String name = profile.get("name");
-        return name == null ? "" : name;
+        else
+        {
+            String name = profile.get("name");
+            label = name == null ? "" : name;
+        }
+        String semester = profile.get("semester");
+        if (StudentInfo.isValidSemester(semester))
+        {
+            label += ".Level:" + StudentInfo.levelForSemester(semester) + ".Term:" + StudentInfo.termForSemester(semester);
+        }
+        return label;
     }
 
     private static String lower(String value)

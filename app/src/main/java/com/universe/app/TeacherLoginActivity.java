@@ -13,6 +13,7 @@ public class TeacherLoginActivity extends BaseActivity
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
     private AuthManager authManager;
+    private boolean autoLogin;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -41,6 +42,13 @@ public class TeacherLoginActivity extends BaseActivity
                 }
             });
         });
+        String savedUid = authManager.getCurrentUid();
+        if (savedUid != null && dataManager.isSaveLoginEnabled(savedUid)) 
+        {
+            autoLogin = true;
+            enterButton.setEnabled(false);
+            loadProfile(enterButton);
+        }
         enterButton.setOnClickListener(v -> {
             String email = teacherIdEditText.getText().toString().trim();
             String password = teacherPasswordEditText.getText().toString();
@@ -55,6 +63,7 @@ public class TeacherLoginActivity extends BaseActivity
                 @Override
                 public void onSuccess()
                 {
+                    autoLogin = false;
                     loadProfile(enterButton);
                 }
                 @Override
@@ -76,13 +85,23 @@ public class TeacherLoginActivity extends BaseActivity
                 enterButton.setEnabled(true);
                 if (profile == null)
                 {
-                    authManager.signOut();
-                    Toast.makeText(TeacherLoginActivity.this, "No profile found for this account. Ask the admin.", Toast.LENGTH_SHORT).show();
+                    if (!autoLogin)
+                    {
+                        authManager.signOut();
+                        Toast.makeText(TeacherLoginActivity.this, "No profile found for this account. Ask the admin.", Toast.LENGTH_SHORT).show();
+                    }
+                    else
+                    {
+                        Toast.makeText(TeacherLoginActivity.this, "Please log in with a teacher account", Toast.LENGTH_SHORT).show();
+                    }
                     return;
                 }
                 if (!"Teacher".equals(profile.get("userType")))
                 {
-                    authManager.signOut();
+                    if (!autoLogin)
+                    {
+                        authManager.signOut();
+                    }
                     Toast.makeText(TeacherLoginActivity.this, "This is not a teacher account.", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -98,7 +117,10 @@ public class TeacherLoginActivity extends BaseActivity
             public void onError()
             {
                 enterButton.setEnabled(true);
-                authManager.signOut();
+                if (!autoLogin)
+                {
+                    authManager.signOut();
+                }
                 Toast.makeText(TeacherLoginActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
             }
         });

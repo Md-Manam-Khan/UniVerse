@@ -93,10 +93,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ChangeNameActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".DevContactActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

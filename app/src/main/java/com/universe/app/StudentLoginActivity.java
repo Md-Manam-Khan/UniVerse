@@ -13,6 +13,7 @@ public class StudentLoginActivity extends BaseActivity
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
     private AuthManager authManager;
+    private boolean autoLogin;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -41,6 +42,13 @@ public class StudentLoginActivity extends BaseActivity
                 }
             });
         });
+        String savedUid = authManager.getCurrentUid();
+        if (savedUid != null && dataManager.isSaveLoginEnabled(savedUid)) 
+        {
+            autoLogin = true;
+            enterButton.setEnabled(false);
+            loadProfile(enterButton);
+        }
         enterButton.setOnClickListener(v -> {
             String email = studentIdEditText.getText().toString().trim();
             String password = studentPasswordEditText.getText().toString();
@@ -55,6 +63,7 @@ public class StudentLoginActivity extends BaseActivity
                 @Override
                 public void onSuccess()
                 {
+                    autoLogin = false;
                     loadProfile(enterButton);
                 }
                 @Override
@@ -76,13 +85,23 @@ public class StudentLoginActivity extends BaseActivity
                 enterButton.setEnabled(true);
                 if (profile == null)
                 {
-                    authManager.signOut();
-                    Toast.makeText(StudentLoginActivity.this, "No profile found for this account. Ask the admin.", Toast.LENGTH_SHORT).show();
+                    if (!autoLogin)
+                    {
+                        authManager.signOut();
+                        Toast.makeText(StudentLoginActivity.this, "No profile found for this account. Ask the admin.", Toast.LENGTH_SHORT).show();
+                    }
+                    else
+                    {
+                        Toast.makeText(StudentLoginActivity.this, "Please log in with a student account", Toast.LENGTH_SHORT).show();
+                    }
                     return;
                 }
                 if (!"Student".equals(profile.get("userType")))
                 {
-                    authManager.signOut();
+                    if (!autoLogin)
+                    {
+                        authManager.signOut();
+                    }
                     Toast.makeText(StudentLoginActivity.this, "This is not a student account.", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -98,7 +117,10 @@ public class StudentLoginActivity extends BaseActivity
             public void onError()
             {
                 enterButton.setEnabled(true);
-                authManager.signOut();
+                if (!autoLogin)
+                {
+                    authManager.signOut();
+                }
                 Toast.makeText(StudentLoginActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
             }
         });

@@ -29,8 +29,7 @@ public class AnalyticsActivity extends BaseActivity
                     "Notices",
                     "Messages",
                     "Active users (7 days)",
-                    "Groups and channels",
-                    "Notice reach"
+                    "Groups and channels"
                 };
                 StringBuilder builder = new StringBuilder();
                 for (String key : keys) 

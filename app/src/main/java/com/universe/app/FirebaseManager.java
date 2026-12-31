@@ -21,7 +21,16 @@ public class FirebaseManager
     private DatabaseReference rootRef;
     public FirebaseManager() 
     {
-        rootRef = FirebaseDatabase.getInstance(DB_URL).getReference();
+        FirebaseDatabase database;
+        try 
+        {
+            database = FirebaseDatabase.getInstance();
+        }
+        catch (IllegalStateException e) 
+        {
+            database = FirebaseDatabase.getInstance(DB_URL);
+        }
+        rootRef = database.getReference();
     }
     public interface ActionListener 
     {
@@ -49,11 +58,16 @@ public class FirebaseManager
     }
     public interface IncomingMessageListener 
     {
-        void onResult(String senderName, String messageText);
+        void onResult(String senderName, long timestamp);
     }
     public interface MessageListener 
     {
         void onMessagesChanged(List<Map<String, String>> messages);
+        void onError();
+    }
+    public interface ListenerHandle 
+    {
+        void remove();
     }
     public interface GroupsListener 
     {
@@ -88,9 +102,10 @@ public class FirebaseManager
             }
         });
     }
-    public void listenForLatestNotice(final NoticeListener listener) 
+    public ListenerHandle listenForLatestNotice(final NoticeListener listener) 
     {
-        rootRef.child("notices").addValueEventListener(new ValueEventListener() 
+        final DatabaseReference noticesRef = rootRef.child("notices");
+        final ValueEventListener valueListener = new ValueEventListener() 
         {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) 
@@ -134,7 +149,9 @@ public class FirebaseManager
             {
                 listener.onNoticeChanged("No notices yet.");
             }
-        });
+        };
+        noticesRef.addValueEventListener(valueListener);
+        return () -> noticesRef.removeEventListener(valueListener);
     }
     public void checkIsAdmin(String uid, final AdminCheckListener listener) 
     {
@@ -158,9 +175,10 @@ public class FirebaseManager
             }
         });
     }
-    public void saveProfile(String uid, String name, String story, String department, String userType, String designation, String semester, String userId, String email, final ActionListener listener) 
+    public void saveProfile(String uid, String name, String story, String department, String userType, String designation, String semester, String userId, String contact, String roll, String email, final ActionListener listener) 
     {
-        if (uid == null || uid.isEmpty() || !uid.matches("[A-Za-z0-9]+") || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId)) 
+        String safeRoll = roll == null ? "" : roll.trim();
+        if (uid == null || uid.isEmpty() || !uid.matches("[A-Za-z0-9]+") || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId) || !StudentInfo.isValidContact(contact) || (!safeRoll.isEmpty() && !StudentInfo.isValidRoll(safeRoll))) 
         {
             listener.onError();
             return;
@@ -175,6 +193,10 @@ public class FirebaseManager
         profile.put("designation", designation);
         profile.put("semester", semester);
         profile.put("userId", userId == null ? "" : userId);
+        profile.put("contact", contact.trim());
+        profile.put("roll", safeRoll);
+        profile.put("cgpa", "");
+        profile.put("cgpaVisible", false);
         profile.put("email", email == null ? "" : email);
         profile.put("photo", "");
         profileRef.setValue(profile, (error, ref) -> {
@@ -188,15 +210,21 @@ public class FirebaseManager
             }
         });
     }
-    public void updateName(String uid, String name, final ActionListener listener) 
+    public void updateProfileDetails(String uid, String name, String story, String userId, String photo, String cgpa, boolean cgpaVisible, final ActionListener listener) 
     {
-        if (uid == null || uid.isEmpty() || !isValidText(name, MAX_NAME_LENGTH)) 
+        String safeCgpa = cgpa == null ? "" : cgpa.trim();
+        if (uid == null || uid.isEmpty() || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId) || photo == null || photo.length() > MAX_PHOTO_LENGTH || (!safeCgpa.isEmpty() && !StudentInfo.isValidCgpa(safeCgpa))) 
         {
             listener.onError();
             return;
         }
         Map<String, Object> updates = new HashMap<>();
         updates.put("name", name);
+        updates.put("story", story);
+        updates.put("userId", userId);
+        updates.put("photo", photo);
+        updates.put("cgpa", safeCgpa);
+        updates.put("cgpaVisible", cgpaVisible);
         rootRef.child("profiles").child(uid).updateChildren(updates, (error, ref) -> {
             if (error == null) 
             {
@@ -208,18 +236,15 @@ public class FirebaseManager
             }
         });
     }
-    public void updateProfileDetails(String uid, String name, String story, String userId, String photo, final ActionListener listener) 
+    public void updateSemester(String uid, String semester, final ActionListener listener) 
     {
-        if (uid == null || uid.isEmpty() || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId) || photo == null || photo.length() > MAX_PHOTO_LENGTH) 
+        if (uid == null || uid.isEmpty() || !StudentInfo.isValidSemester(semester)) 
         {
             listener.onError();
             return;
         }
         Map<String, Object> updates = new HashMap<>();
-        updates.put("name", name);
-        updates.put("story", story);
-        updates.put("userId", userId);
-        updates.put("photo", photo);
+        updates.put("semester", semester.trim());
         rootRef.child("profiles").child(uid).updateChildren(updates, (error, ref) -> {
             if (error == null) 
             {
@@ -288,6 +313,10 @@ public class FirebaseManager
         profile.put("designation", stringOrEmpty(snapshot.child("designation").getValue()));
         profile.put("semester", stringOrEmpty(snapshot.child("semester").getValue()));
         profile.put("userId", stringOrEmpty(snapshot.child("userId").getValue()));
+        profile.put("contact", stringOrEmpty(snapshot.child("contact").getValue()));
+        profile.put("roll", stringOrEmpty(snapshot.child("roll").getValue()));
+        profile.put("cgpa", stringOrEmpty(snapshot.child("cgpa").getValue()));
+        profile.put("cgpaVisible", stringOrEmpty(snapshot.child("cgpaVisible").getValue()));
         profile.put("email", stringOrEmpty(snapshot.child("email").getValue()));
         profile.put("photo", stringOrEmpty(snapshot.child("photo").getValue()));
         profile.put("id", snapshot.getKey());
@@ -301,14 +330,16 @@ public class FirebaseManager
     {
         return value != null && !value.trim().isEmpty() && value.length() <= maxLength;
     }
-    public void listenForLatestIncomingMessage(String myProfileKey, final IncomingMessageListener listener) 
+    public ListenerHandle listenForLatestIncomingMessage(String myProfileKey, final IncomingMessageListener listener) 
     {
         if (myProfileKey == null || myProfileKey.isEmpty()) 
         {
-            listener.onResult(null, null);
-            return;
+            listener.onResult(null, 0);
+            return () -> {
+            };
         }
-        rootRef.child("notifications").child(myProfileKey).addValueEventListener(new ValueEventListener() 
+        final DatabaseReference notificationsRef = rootRef.child("notifications").child(myProfileKey);
+        final ValueEventListener valueListener = new ValueEventListener() 
         {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) 
@@ -325,14 +356,23 @@ public class FirebaseManager
                         latestSender = sender;
                     }
                 }
-                listener.onResult(latestSender, null);
+                if (latestSender == null) 
+                {
+                    listener.onResult(null, 0);
+                }
+                else 
+                {
+                    listener.onResult(latestSender, latestTimestamp);
+                }
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) 
             {
-                listener.onResult(null, null);
+                listener.onResult(null, 0);
             }
-        });
+        };
+        notificationsRef.addValueEventListener(valueListener);
+        return () -> notificationsRef.removeEventListener(valueListener);
     }
     public void sendMessage(String conversationKey, String myUid, String otherUid, String sender, String message, String type, String fileName, String data, final ActionListener listener) 
     {
@@ -396,17 +436,17 @@ public class FirebaseManager
         msg.put("timestamp", timestamp);
         return msg;
     }
-    public void listenForMessages(String conversationKey, final MessageListener listener) 
+    public ListenerHandle listenForMessages(String conversationKey, final MessageListener listener) 
     {
-        listenForMessagePath(rootRef.child("messages").child(conversationKey), listener);
+        return listenForMessagePath(rootRef.child("messages").child(conversationKey), listener);
     }
-    public void listenForGroupMessages(String groupId, final MessageListener listener) 
+    public ListenerHandle listenForGroupMessages(String groupId, final MessageListener listener) 
     {
-        listenForMessagePath(rootRef.child("groups").child(groupId).child("messages"), listener);
+        return listenForMessagePath(rootRef.child("groups").child(groupId).child("messages"), listener);
     }
-    private void listenForMessagePath(DatabaseReference path, final MessageListener listener) 
+    private ListenerHandle listenForMessagePath(DatabaseReference path, final MessageListener listener) 
     {
-        path.addValueEventListener(new ValueEventListener() 
+        final ValueEventListener valueListener = new ValueEventListener() 
         {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) 
@@ -428,12 +468,16 @@ public class FirebaseManager
             @Override
             public void onCancelled(@NonNull DatabaseError error) 
             {
+                listener.onError();
             }
-        });
+        };
+        path.addValueEventListener(valueListener);
+        return () -> path.removeEventListener(valueListener);
     }
-    public void listenForGroups(final GroupsListener listener) 
+    public ListenerHandle listenForGroups(final GroupsListener listener) 
     {
-        rootRef.child("groups").addValueEventListener(new ValueEventListener() 
+        final DatabaseReference groupsRef = rootRef.child("groups");
+        final ValueEventListener valueListener = new ValueEventListener() 
         {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) 
@@ -458,7 +502,9 @@ public class FirebaseManager
             {
                 listener.onError();
             }
-        });
+        };
+        groupsRef.addValueEventListener(valueListener);
+        return () -> groupsRef.removeEventListener(valueListener);
     }
     public void createGroup(String name, String createdBy, final ActionListener listener) 
     {
@@ -522,7 +568,7 @@ public class FirebaseManager
                                         int groupCount = 0;
                                         for (DataSnapshot group : groupSnapshot.getChildren()) 
                                         {
-                                            if (group.hasChild("info")) 
+                                            if (group.hasChild("info") || group.hasChild("messages")) 
                                             {
                                                 groupCount++;
                                             }
@@ -536,7 +582,6 @@ public class FirebaseManager
                                         stats.put("Messages", String.valueOf(messageCounter.getTotal()));
                                         stats.put("Active users (7 days)", String.valueOf(messageCounter.getActiveUsers()));
                                         stats.put("Groups and channels", String.valueOf(groupCount));
-                                        stats.put("Notice reach", String.valueOf(profileCounter.getTotal()));
                                         listener.onResult(stats);
                                     }
                                     @Override

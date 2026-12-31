@@ -10,6 +10,8 @@ public class AdminLoginActivity extends BaseActivity
     private EditText adminPasswordEditText;
     private FirebaseManager firebaseManager;
     private AuthManager authManager;
+    private LocalDataManager dataManager;
+    private boolean autoLogin;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -17,6 +19,7 @@ public class AdminLoginActivity extends BaseActivity
         setContentView(R.layout.activity_admin_login);
         firebaseManager = new FirebaseManager();
         authManager = new AuthManager();
+        dataManager = new LocalDataManager(this);
         adminEmailEditText = findViewById(R.id.adminNameEditText);
         adminPasswordEditText = findViewById(R.id.adminPasswordEditText);
         Button enterButton = findViewById(R.id.adminEnterButton);
@@ -37,6 +40,13 @@ public class AdminLoginActivity extends BaseActivity
                 }
             });
         });
+        String savedUid = authManager.getCurrentUid();
+        if (savedUid != null && dataManager.isSaveLoginEnabled(savedUid)) 
+        {
+            autoLogin = true;
+            enterButton.setEnabled(false);
+            checkAdmin(enterButton);
+        }
         enterButton.setOnClickListener(v -> {
             String email = adminEmailEditText.getText().toString().trim();
             String password = adminPasswordEditText.getText().toString();
@@ -51,6 +61,7 @@ public class AdminLoginActivity extends BaseActivity
                 @Override
                 public void onSuccess()
                 {
+                    autoLogin = false;
                     checkAdmin(enterButton);
                 }
                 @Override
@@ -72,7 +83,10 @@ public class AdminLoginActivity extends BaseActivity
                 enterButton.setEnabled(true);
                 if (!isAdmin)
                 {
-                    authManager.signOut();
+                    if (!autoLogin)
+                    {
+                        authManager.signOut();
+                    }
                     Toast.makeText(AdminLoginActivity.this, "This is not an admin account.", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -85,7 +99,10 @@ public class AdminLoginActivity extends BaseActivity
             public void onError()
             {
                 enterButton.setEnabled(true);
-                authManager.signOut();
+                if (!autoLogin)
+                {
+                    authManager.signOut();
+                }
                 Toast.makeText(AdminLoginActivity.this, "Please check your internet connection", Toast.LENGTH_SHORT).show();
             }
         });

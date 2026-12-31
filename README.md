@@ -38,7 +38,7 @@ Download the latest release and install the APK directly on an Android device.
 
 ### 💬 Communication
 
-* Real-time one-to-one private messaging. Only the two people in a chat can read or send its messages
+* Real-time one-to-one messaging. Only the two people in a chat can send its messages. Admins can read chat messages for analytics
 * Live Firebase synchronization
 * Messages remain available across devices through Firebase
 * Chat updates automatically when new messages arrive
@@ -154,7 +154,7 @@ This project was developed as a university coursework project. These protections
 * Every database read and write is checked against the signed-in user
 * A profile belongs to one user ID. Only that user can change it, and an admin can add profiles. Nobody can delete a profile
 * Only an account listed in the `admins` node can send notices
-* A chat is private. Only the two people in the conversation can read or send its messages, and a message must come from the signed-in user
+* Only the two people in a conversation can send its messages, and a message must come from the signed-in user. Admins can read chat messages for analytics
 * A name change, a profile change and a password change need the current password first
 * A new password must be 8 to 128 characters, and Firebase rate-limits login attempts
 * Input length limits protect the database, and release builds are minified
