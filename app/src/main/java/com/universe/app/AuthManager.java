@@ -7,7 +7,6 @@ import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
-import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
@@ -40,20 +39,59 @@ public final class AuthManager {
         return auth.getCurrentUser() != null;
     }
 
-    public void signIn(String email, String password, final AuthListener listener) {
-        auth.signInWithEmailAndPassword(email, password)
+    private boolean isEmailVerified() {
+        FirebaseUser user = auth.getCurrentUser();
+        return user != null && user.isEmailVerified();
+    }
+
+    private void resendVerificationEmail(final AuthListener listener) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            listener.onError("Please log in again");
+            return;
+        }
+        user.sendEmailVerification()
             .addOnSuccessListener(result -> listener.onSuccess())
+            .addOnFailureListener(e -> listener.onError("Could not send verification email"));
+    }
+
+    public void sendPasswordReset(String email, final AuthListener listener) {
+        if (email == null || email.trim().isEmpty()) {
+            listener.onError("Enter your email first");
+            return;
+        }
+        auth.sendPasswordResetEmail(email.trim())
+            .addOnSuccessListener(result -> listener.onSuccess())
+            .addOnFailureListener(e -> listener.onError("Could not send reset email. Check the email and try again."));
+    }
+
+    public void signIn(String email, String password, boolean requireVerification, final AuthListener listener) {
+        auth.signInWithEmailAndPassword(email, password)
+            .addOnSuccessListener(result -> {
+                if (requireVerification && !isEmailVerified()) {
+                    resendVerificationEmail(new AuthListener() {
+                        @Override
+                        public void onSuccess() {
+                            auth.signOut();
+                            listener.onError("Please verify your email. A new link was sent.");
+                        }
+                        @Override
+                        public void onError(String message) {
+                            auth.signOut();
+                            listener.onError("Please verify your email. Check your inbox.");
+                        }
+                    });
+                    return;
+                }
+                listener.onSuccess();
+            })
             .addOnFailureListener(e -> {
-                if (e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException) {
-                    listener.onError("User ID or password is incorrect");
+                if (e instanceof FirebaseAuthInvalidCredentialsException) {
+                    listener.onError("Email or password is incorrect");
                 } else {
                     listener.onError("Could not log in. Check your internet connection and try again.");
                 }
             });
-    }
-
-    public void signInWithId(String userId, String password, final AuthListener listener) {
-        signIn(emailForId(userId), password, listener);
     }
 
     private String emailForId(String userId) {
@@ -80,12 +118,16 @@ public final class AuthManager {
             .addOnSuccessListener(result -> {
                 FirebaseUser user = result.getUser();
                 String uid = user == null ? null : user.getUid();
-                creatorAuth.signOut();
                 if (uid == null) {
+                    creatorAuth.signOut();
                     listener.onError("Could not create account. Try again.");
-                } else {
-                    listener.onSuccess(uid);
+                    return;
                 }
+                user.sendEmailVerification()
+                    .addOnCompleteListener(task -> {
+                        creatorAuth.signOut();
+                        listener.onSuccess(uid);
+                    });
             })
             .addOnFailureListener(e -> {
                 if (e instanceof FirebaseAuthUserCollisionException) {

@@ -20,6 +20,23 @@ public class AdminLoginActivity extends BaseActivity
         adminEmailEditText = findViewById(R.id.adminNameEditText);
         adminPasswordEditText = findViewById(R.id.adminPasswordEditText);
         Button enterButton = findViewById(R.id.adminEnterButton);
+        Button resetPasswordButton = findViewById(R.id.resetPasswordButton);
+        resetPasswordButton.setOnClickListener(v -> {
+            String email = adminEmailEditText.getText().toString().trim();
+            authManager.sendPasswordReset(email, new AuthManager.AuthListener()
+            {
+                @Override
+                public void onSuccess()
+                {
+                    Toast.makeText(AdminLoginActivity.this, "Password reset email sent", Toast.LENGTH_SHORT).show();
+                }
+                @Override
+                public void onError(String message)
+                {
+                    Toast.makeText(AdminLoginActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
         enterButton.setOnClickListener(v -> {
             String email = adminEmailEditText.getText().toString().trim();
             String password = adminPasswordEditText.getText().toString();
@@ -29,7 +46,7 @@ public class AdminLoginActivity extends BaseActivity
                 return;
             }
             enterButton.setEnabled(false);
-            authManager.signIn(email, password, new AuthManager.AuthListener()
+            authManager.signIn(email, password, false, new AuthManager.AuthListener()
             {
                 @Override
                 public void onSuccess()

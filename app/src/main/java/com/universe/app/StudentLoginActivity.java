@@ -24,16 +24,33 @@ public class StudentLoginActivity extends BaseActivity
         studentIdEditText = findViewById(R.id.studentNameEditText);
         studentPasswordEditText = findViewById(R.id.studentPasswordEditText);
         Button enterButton = findViewById(R.id.studentEnterButton);
+        Button resetPasswordButton = findViewById(R.id.resetPasswordButton);
+        resetPasswordButton.setOnClickListener(v -> {
+            String email = studentIdEditText.getText().toString().trim();
+            authManager.sendPasswordReset(email, new AuthManager.AuthListener()
+            {
+                @Override
+                public void onSuccess()
+                {
+                    Toast.makeText(StudentLoginActivity.this, "Password reset email sent", Toast.LENGTH_SHORT).show();
+                }
+                @Override
+                public void onError(String message)
+                {
+                    Toast.makeText(StudentLoginActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
         enterButton.setOnClickListener(v -> {
-            String userId = studentIdEditText.getText().toString().trim();
+            String email = studentIdEditText.getText().toString().trim();
             String password = studentPasswordEditText.getText().toString();
-            if (userId.isEmpty() || password.isEmpty())
+            if (email.isEmpty() || password.isEmpty())
             {
                 Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
             enterButton.setEnabled(false);
-            authManager.signIn(userId, password, new AuthManager.AuthListener()
+            authManager.signIn(email, password, true, new AuthManager.AuthListener()
             {
                 @Override
                 public void onSuccess()

@@ -23,8 +23,14 @@ public class MainMenuActivity extends BaseActivity {
         loadNotices();
 
         Button adminLoginButton = findViewById(R.id.adminLoginButton);
+        Button playGamesButton = findViewById(R.id.playGamesButton);
         Button studentLoginButton = findViewById(R.id.studentLoginButton);
         Button teacherLoginButton = findViewById(R.id.teacherLoginButton);
+
+        playGamesButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainMenuActivity.this, GamesActivity.class);
+            startActivity(intent);
+        });
 
         adminLoginButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainMenuActivity.this, AdminLoginActivity.class);

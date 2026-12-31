@@ -65,8 +65,13 @@ public class AdminDashboardActivity extends BaseActivity
         initialPasswordEditText = findViewById(R.id.initialPasswordEditText);
         Button logoutButton = findViewById(R.id.logoutButton);
         Button sendButton = findViewById(R.id.sendButton);
+        Button analyticsButton = findViewById(R.id.analyticsButton);
         Button addInfoButton = findViewById(R.id.addInfoButton);
         Button enterInfoButton = findViewById(R.id.enterInfoButton);
+        analyticsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(AdminDashboardActivity.this, AnalyticsActivity.class);
+            startActivity(intent);
+        });
         ArrayAdapter<String> userTypeAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"Teacher", "Student"});
         userTypeAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         userTypeSpinner.setAdapter(userTypeAdapter);
@@ -163,7 +168,7 @@ public class AdminDashboardActivity extends BaseActivity
                 Toast.makeText(this, "Not valid email", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (!userId.matches("[A-Za-z0-9 _.]{3,30}"))
+            if (!UserIdValidator.isValid(userId))
                 {
                     Toast.makeText(this, "User ID must be 3 to 30 letters, numbers, spaces, underscores or dots", Toast.LENGTH_SHORT).show();
                     return;
@@ -196,7 +201,7 @@ public class AdminDashboardActivity extends BaseActivity
                             emailEditText.setText("");
                             userIdEditText.setText("");
                             initialPasswordEditText.setText("");
-                            Toast.makeText(AdminDashboardActivity.this, "Account created! User ID: " + userId, Toast.LENGTH_SHORT).show();
+                            Toast.makeText(AdminDashboardActivity.this, "Account created! Verification email sent.", Toast.LENGTH_SHORT).show();
                         }
                         @Override
                         public void onError()

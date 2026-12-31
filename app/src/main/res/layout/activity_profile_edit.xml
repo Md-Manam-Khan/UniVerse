@@ -53,6 +53,26 @@
                 android:textStyle="bold"
                 android:textColor="?attr/roleColor" />
 
+            <ImageView
+                android:id="@+id/profileImageView"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginBottom="10dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_circle"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_contact"
+                android:contentDescription="Profile photo" />
+
+            <Button
+                android:id="@+id/pickPhotoButton"
+                style="@style/UniVerseButton.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Change Photo" />
+
             <EditText
                 android:id="@+id/editNameEditText"
                 style="@style/UniVerseInput"
@@ -67,9 +87,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
-                android:hint="User ID"
-                android:enabled="false"
-                android:focusable="false" />
+                android:hint="User ID (letters, numbers, spaces, underscores, dots)"
+                android:inputType="textNoSuggestions" />
 
             <EditText
                 android:id="@+id/editStoryEditText"

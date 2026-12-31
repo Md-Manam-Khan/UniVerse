@@ -22,19 +22,15 @@
 
     <Button
         android:id="@+id/adminLoginButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="4dp"
-        android:background="@drawable/bg_circle"
-        app:backgroundTint="@null"
-        android:text="A"
-        android:textColor="@color/white"
-        android:textSize="16sp"
-        android:textStyle="bold"
+        style="@style/UniVerseButton.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="0dp"
         android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:padding="0dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="Admin"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -83,7 +79,16 @@
         android:gravity="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/bottomBar">
+        app:layout_constraintBottom_toTopOf="@+id/darkModeSwitch">
+
+        <Button
+            android:id="@+id/playGamesButton"
+            style="@style/UniVerseButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="Play Games"
+            android:textSize="17sp" />
 
         <Button
             android:id="@+id/studentLoginButton"
@@ -103,27 +108,17 @@
             android:textSize="17sp" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
+    <Switch
+        android:id="@+id/darkModeSwitch"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@color/surface_alt"
-        android:padding="12dp"
-        android:gravity="center_vertical"
+        android:layout_marginBottom="16dp"
+        android:text="Dark Mode"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold"
+        android:thumbTint="?attr/roleColor"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <Switch
-            android:id="@+id/darkModeSwitch"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Dark Mode"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold"
-            android:thumbTint="?attr/roleColor" />
-    </LinearLayout>
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

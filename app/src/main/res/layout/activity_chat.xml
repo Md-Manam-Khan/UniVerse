@@ -6,17 +6,38 @@
     android:background="@color/page_bg"
     android:padding="12dp">
 
-    <Switch
-        android:id="@+id/darkModeSwitch"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/chatTopBar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:text="Dark Mode"
-        android:textColor="@color/text_primary"
-        android:textStyle="bold"
-        android:thumbTint="?attr/roleColor"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/chatTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Chat"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="?attr/roleColor"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <Switch
+            android:id="@+id/darkModeSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:text="Dark Mode"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:thumbTint="?attr/roleColor" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messagesRecyclerView"
@@ -26,10 +47,39 @@
         android:background="@android:color/transparent"
         android:clipToPadding="false"
         android:padding="4dp"
-        app:layout_constraintBottom_toTopOf="@+id/messageInputLayout"
+        app:layout_constraintBottom_toTopOf="@+id/attachmentRow"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/darkModeSwitch" />
+        app:layout_constraintTop_toBottomOf="@+id/chatTopBar" />
+
+    <LinearLayout
+        android:id="@+id/attachmentRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@+id/messageInputLayout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Button
+            android:id="@+id/attachImageButton"
+            style="@style/UniVerseButton.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:text="Image" />
+
+        <Button
+            android:id="@+id/attachFileButton"
+            style="@style/UniVerseButton.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="File" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/messageInputLayout"
@@ -48,7 +98,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:hint="Type a message..." />
+            android:hint="Type a message..."
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="4" />
 
         <Button
             android:id="@+id/sendButton"

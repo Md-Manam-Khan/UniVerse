@@ -30,6 +30,14 @@
             android:layout_weight="1" />
 
         <Button
+            android:id="@+id/groupsButton"
+            style="@style/UniVerseButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Groups" />
+
+        <Button
             android:id="@+id/profileButton"
             style="@style/UniVerseButton.Outlined"
             android:layout_width="wrap_content"

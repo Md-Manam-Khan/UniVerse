@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">UniVerse</string>
+    <string name="file_provider_authority">com.universe.app.fileprovider</string>
 </resources>

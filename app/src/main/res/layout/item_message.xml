@@ -30,6 +30,17 @@
             android:textColor="@color/bubble_other_text"
             android:layout_marginBottom="6dp" />
 
+        <ImageView
+            android:id="@+id/messageImageView"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:adjustViewBounds="true"
+            android:maxHeight="240dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:contentDescription="Shared image" />
+
         <TextView
             android:id="@+id/messageTextView"
             android:layout_width="wrap_content"

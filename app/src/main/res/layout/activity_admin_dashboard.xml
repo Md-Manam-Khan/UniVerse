@@ -65,6 +65,14 @@
                 android:textSize="17sp" />
 
             <Button
+                android:id="@+id/analyticsButton"
+                style="@style/UniVerseButton.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="Analytics" />
+
+            <Button
                 android:id="@+id/addInfoButton"
                 style="@style/UniVerseButton.Outlined"
                 android:layout_width="match_parent"
@@ -171,7 +179,7 @@
                     style="@style/UniVerseButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Enter"
+                    android:text="Confirm"
                     android:textSize="17sp" />
 
             </LinearLayout>

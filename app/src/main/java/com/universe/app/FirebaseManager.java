@@ -6,6 +6,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ public class FirebaseManager
     public static final int MAX_STORY_LENGTH = 300;
     public static final int MAX_NOTICE_LENGTH = 500;
     public static final int MAX_MESSAGE_LENGTH = 1000;
+    public static final int MAX_PHOTO_LENGTH = 300000;
     private DatabaseReference rootRef;
     public FirebaseManager() 
     {
@@ -52,6 +54,16 @@ public class FirebaseManager
     public interface MessageListener 
     {
         void onMessagesChanged(List<Map<String, String>> messages);
+    }
+    public interface GroupsListener 
+    {
+        void onResult(List<Map<String, String>> groups);
+        void onError();
+    }
+    public interface AnalyticsListener 
+    {
+        void onResult(Map<String, String> stats);
+        void onError();
     }
     public void postNotice(String message, String date, long timestamp, final ActionListener listener) 
     {
@@ -98,7 +110,7 @@ public class FirebaseManager
                         order.add(new long[]{timestamp, messages.size() - 1});
                     }
                 }
-                order.sort((a, b) -> Long.compare(b[0], a[0]));
+                Collections.sort(order, (a, b) -> Long.compare(b[0], a[0]));
                 if (order.isEmpty()) 
                 {
                     listener.onNoticeChanged("No notices yet.");
@@ -148,7 +160,7 @@ public class FirebaseManager
     }
     public void saveProfile(String uid, String name, String story, String department, String userType, String designation, String semester, String userId, String email, final ActionListener listener) 
     {
-        if (uid == null || uid.isEmpty() || !uid.matches("[A-Za-z0-9]+") || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH) 
+        if (uid == null || uid.isEmpty() || !uid.matches("[A-Za-z0-9]+") || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId)) 
         {
             listener.onError();
             return;
@@ -164,6 +176,7 @@ public class FirebaseManager
         profile.put("semester", semester);
         profile.put("userId", userId == null ? "" : userId);
         profile.put("email", email == null ? "" : email);
+        profile.put("photo", "");
         profileRef.setValue(profile, (error, ref) -> {
             if (error == null) 
             {
@@ -195,9 +208,9 @@ public class FirebaseManager
             }
         });
     }
-    public void updateProfileInfo(String uid, String name, String story, final ActionListener listener) 
+    public void updateProfileDetails(String uid, String name, String story, String userId, String photo, final ActionListener listener) 
     {
-        if (uid == null || uid.isEmpty() || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH) 
+        if (uid == null || uid.isEmpty() || !isValidText(name, MAX_NAME_LENGTH) || story == null || story.length() > MAX_STORY_LENGTH || !UserIdValidator.isValid(userId) || photo == null || photo.length() > MAX_PHOTO_LENGTH) 
         {
             listener.onError();
             return;
@@ -205,6 +218,8 @@ public class FirebaseManager
         Map<String, Object> updates = new HashMap<>();
         updates.put("name", name);
         updates.put("story", story);
+        updates.put("userId", userId);
+        updates.put("photo", photo);
         rootRef.child("profiles").child(uid).updateChildren(updates, (error, ref) -> {
             if (error == null) 
             {
@@ -274,6 +289,7 @@ public class FirebaseManager
         profile.put("semester", stringOrEmpty(snapshot.child("semester").getValue()));
         profile.put("userId", stringOrEmpty(snapshot.child("userId").getValue()));
         profile.put("email", stringOrEmpty(snapshot.child("email").getValue()));
+        profile.put("photo", stringOrEmpty(snapshot.child("photo").getValue()));
         profile.put("id", snapshot.getKey());
         return profile;
     }
@@ -318,7 +334,7 @@ public class FirebaseManager
             }
         });
     }
-    public void sendMessage(String conversationKey, String myUid, String otherUid, String sender, String message, final ActionListener listener) 
+    public void sendMessage(String conversationKey, String myUid, String otherUid, String sender, String message, String type, String fileName, String data, final ActionListener listener) 
     {
         if (conversationKey == null || conversationKey.isEmpty() || myUid == null || myUid.isEmpty() || !isValidText(sender, MAX_NAME_LENGTH) || !isValidText(message, MAX_MESSAGE_LENGTH)) 
         {
@@ -327,11 +343,7 @@ public class FirebaseManager
         }
         DatabaseReference msgRef = rootRef.child("messages").child(conversationKey).push();
         long timestamp = System.currentTimeMillis();
-        Map<String, Object> msg = new HashMap<>();
-        msg.put("sender", sender);
-        msg.put("senderUid", myUid);
-        msg.put("message", message);
-        msg.put("timestamp", timestamp);
+        Map<String, Object> msg = buildMessageMap(sender, myUid, message, type, fileName, data, timestamp);
         msgRef.setValue(msg, (error, ref) -> {
             if (error == null) 
             {
@@ -351,9 +363,50 @@ public class FirebaseManager
             }
         });
     }
+    public void sendGroupMessage(String groupId, String myUid, String sender, String message, String type, String fileName, String data, final ActionListener listener) 
+    {
+        if (groupId == null || groupId.isEmpty() || myUid == null || myUid.isEmpty() || !isValidText(sender, MAX_NAME_LENGTH) || !isValidText(message, MAX_MESSAGE_LENGTH)) 
+        {
+            listener.onError();
+            return;
+        }
+        DatabaseReference msgRef = rootRef.child("groups").child(groupId).child("messages").push();
+        long timestamp = System.currentTimeMillis();
+        Map<String, Object> msg = buildMessageMap(sender, myUid, message, type, fileName, data, timestamp);
+        msgRef.setValue(msg, (error, ref) -> {
+            if (error == null) 
+            {
+                listener.onSuccess();
+            }
+            else 
+            {
+                listener.onError();
+            }
+        });
+    }
+    private Map<String, Object> buildMessageMap(String sender, String senderUid, String message, String type, String fileName, String data, long timestamp) 
+    {
+        Map<String, Object> msg = new HashMap<>();
+        msg.put("sender", sender);
+        msg.put("senderUid", senderUid);
+        msg.put("message", message);
+        msg.put("type", type == null ? "text" : type);
+        msg.put("fileName", fileName == null ? "" : fileName);
+        msg.put("data", data == null ? "" : data);
+        msg.put("timestamp", timestamp);
+        return msg;
+    }
     public void listenForMessages(String conversationKey, final MessageListener listener) 
     {
-        rootRef.child("messages").child(conversationKey).addValueEventListener(new ValueEventListener() 
+        listenForMessagePath(rootRef.child("messages").child(conversationKey), listener);
+    }
+    public void listenForGroupMessages(String groupId, final MessageListener listener) 
+    {
+        listenForMessagePath(rootRef.child("groups").child(groupId).child("messages"), listener);
+    }
+    private void listenForMessagePath(DatabaseReference path, final MessageListener listener) 
+    {
+        path.addValueEventListener(new ValueEventListener() 
         {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) 
@@ -365,6 +418,9 @@ public class FirebaseManager
                     msg.put("sender", stringOrEmpty(child.child("sender").getValue()));
                     msg.put("senderKey", stringOrEmpty(child.child("senderUid").getValue()));
                     msg.put("message", stringOrEmpty(child.child("message").getValue()));
+                    msg.put("type", stringOrEmpty(child.child("type").getValue()));
+                    msg.put("fileName", stringOrEmpty(child.child("fileName").getValue()));
+                    msg.put("data", stringOrEmpty(child.child("data").getValue()));
                     messages.add(msg);
                 }
                 listener.onMessagesChanged(messages);
@@ -374,5 +430,159 @@ public class FirebaseManager
             {
             }
         });
+    }
+    public void listenForGroups(final GroupsListener listener) 
+    {
+        rootRef.child("groups").addValueEventListener(new ValueEventListener() 
+        {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) 
+            {
+                List<Map<String, String>> groups = new ArrayList<>();
+                for (DataSnapshot child : snapshot.getChildren()) 
+                {
+                    DataSnapshot info = child.child("info");
+                    String name = info.child("name").getValue(String.class);
+                    if (name != null && !name.isEmpty()) 
+                    {
+                        Map<String, String> group = new HashMap<>();
+                        group.put("id", child.getKey());
+                        group.put("name", name);
+                        groups.add(group);
+                    }
+                }
+                listener.onResult(groups);
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) 
+            {
+                listener.onError();
+            }
+        });
+    }
+    public void createGroup(String name, String createdBy, final ActionListener listener) 
+    {
+        if (!isValidText(name, 40) || createdBy == null || createdBy.isEmpty()) 
+        {
+            listener.onError();
+            return;
+        }
+        String groupId = rootRef.child("groups").push().getKey();
+        if (groupId == null) 
+        {
+            listener.onError();
+            return;
+        }
+        Map<String, Object> info = new HashMap<>();
+        info.put("name", name);
+        info.put("createdBy", createdBy);
+        info.put("createdAt", System.currentTimeMillis());
+        rootRef.child("groups").child(groupId).child("info").setValue(info, (error, ref) -> {
+            if (error == null) 
+            {
+                listener.onSuccess();
+            }
+            else 
+            {
+                listener.onError();
+            }
+        });
+    }
+    public void fetchAnalytics(final AnalyticsListener listener) 
+    {
+        rootRef.child("profiles").addListenerForSingleValueEvent(new ValueEventListener() 
+        {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) 
+            {
+                final AnalyticsCounter.ProfileCounter profileCounter = new AnalyticsCounter.ProfileCounter();
+                for (DataSnapshot child : snapshot.getChildren()) 
+                {
+                    profileCounter.add(child.child("userType").getValue(String.class));
+                }
+                rootRef.child("notices").addListenerForSingleValueEvent(new ValueEventListener() 
+                {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot noticeSnapshot) 
+                    {
+                        final int noticeCount = (int) noticeSnapshot.getChildrenCount();
+                        rootRef.child("messages").addListenerForSingleValueEvent(new ValueEventListener() 
+                        {
+                            @Override
+                            public void onDataChange(@NonNull DataSnapshot messageSnapshot) 
+                            {
+                                long cutoff = System.currentTimeMillis() - 7L * 24L * 60L * 60L * 1000L;
+                                final AnalyticsCounter.MessageCounter messageCounter = new AnalyticsCounter.MessageCounter(cutoff);
+                                countMessages(messageSnapshot, messageCounter);
+                                rootRef.child("groups").addListenerForSingleValueEvent(new ValueEventListener() 
+                                {
+                                    @Override
+                                    public void onDataChange(@NonNull DataSnapshot groupSnapshot) 
+                                    {
+                                        int groupCount = 0;
+                                        for (DataSnapshot group : groupSnapshot.getChildren()) 
+                                        {
+                                            if (group.hasChild("info")) 
+                                            {
+                                                groupCount++;
+                                            }
+                                            countMessages(group.child("messages"), messageCounter);
+                                        }
+                                        Map<String, String> stats = new HashMap<>();
+                                        stats.put("Total users", String.valueOf(profileCounter.getTotal()));
+                                        stats.put("Teachers", String.valueOf(profileCounter.getTeachers()));
+                                        stats.put("Students", String.valueOf(profileCounter.getStudents()));
+                                        stats.put("Notices", String.valueOf(noticeCount));
+                                        stats.put("Messages", String.valueOf(messageCounter.getTotal()));
+                                        stats.put("Active users (7 days)", String.valueOf(messageCounter.getActiveUsers()));
+                                        stats.put("Groups and channels", String.valueOf(groupCount));
+                                        stats.put("Notice reach", String.valueOf(profileCounter.getTotal()));
+                                        listener.onResult(stats);
+                                    }
+                                    @Override
+                                    public void onCancelled(@NonNull DatabaseError error) 
+                                    {
+                                        listener.onError();
+                                    }
+                                });
+                            }
+                            @Override
+                            public void onCancelled(@NonNull DatabaseError error) 
+                            {
+                                listener.onError();
+                            }
+                        });
+                    }
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) 
+                    {
+                        listener.onError();
+                    }
+                });
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) 
+            {
+                listener.onError();
+            }
+        });
+    }
+    private void countMessages(DataSnapshot snapshot, AnalyticsCounter.MessageCounter counter) 
+    {
+        for (DataSnapshot child : snapshot.getChildren()) 
+        {
+            boolean hasMessage = child.hasChild("message");
+            boolean hasSenderUid = child.hasChild("senderUid");
+            if (hasMessage && hasSenderUid) 
+            {
+                String senderUid = child.child("senderUid").getValue(String.class);
+                Long timestamp = child.child("timestamp").getValue(Long.class);
+                counter.add(senderUid, timestamp);
+            }
+            else 
+            {
+                countMessages(child, counter);
+            }
+        }
     }
 }

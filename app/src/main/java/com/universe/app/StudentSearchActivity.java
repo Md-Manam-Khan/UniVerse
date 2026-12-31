@@ -1,8 +1,11 @@
 package com.universe.app;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -13,13 +16,18 @@ public class StudentSearchActivity extends BaseActivity
 {
     private Spinner departmentSpinner;
     private Spinner semesterSpinner;
+    private EditText filterEditText;
     private ListView studentListView;
+    private Button loadMoreButton;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
-    private List<Map<String, String>> studentList;
+    private List<Map<String, String>> allResults;
     private ArrayAdapter<String> adapter;
     private String currentUserName;
     private String currentUserProfileKey;
+    private int shownCount;
+    private boolean hasCachedProfiles;
+    private static final int PAGE_SIZE = 20;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -33,10 +41,12 @@ public class StudentSearchActivity extends BaseActivity
         }
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
-        studentList = new ArrayList<>();
+        allResults = new ArrayList<>();
         departmentSpinner = findViewById(R.id.departmentSpinner);
         semesterSpinner = findViewById(R.id.semesterSpinner);
+        filterEditText = findViewById(R.id.filterEditText);
         studentListView = findViewById(R.id.studentListView);
+        loadMoreButton = findViewById(R.id.loadMoreButton);
         Button searchButton = findViewById(R.id.searchButton);
         ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, new String[]{"CSE", "ME", "EEE", "CE", "English", "BBA"});
         deptAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
@@ -49,8 +59,26 @@ public class StudentSearchActivity extends BaseActivity
         adapter = new ArrayAdapter<>(this, R.layout.list_item_bold, R.id.listItemText, new ArrayList<>());
         studentListView.setAdapter(adapter);
         searchButton.setOnClickListener(v -> searchStudents());
+        loadMoreButton.setOnClickListener(v -> showNextPage());
+        filterEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (hasCachedProfiles) {
+                    runSearch();
+                }
+            }
+        });
         studentListView.setOnItemClickListener((parent, view, position, id) -> {
-            Map<String, String> student = studentList.get(position);
+            if (position >= allResults.size()) {
+                return;
+            }
+            Map<String, String> student = allResults.get(position);
             Intent intent = new Intent(StudentSearchActivity.this, ProfileActivity.class);
             intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", student.get("name"));
@@ -81,25 +109,31 @@ public class StudentSearchActivity extends BaseActivity
     {
         String department = departmentSpinner.getSelectedItem().toString();
         String semester = semesterSpinner.getSelectedItem().toString();
-        studentList = dataManager.getStudentsByDeptAndSemester(department, semester);
-        List<String> names = new ArrayList<>();
-        List<Map<String, String>> filteredList = new ArrayList<>();
-        for (Map<String, String> student : studentList)
-        {
-            String studentKey = student.get("key");
-            if (currentUserProfileKey == null || !studentKey.equals(currentUserProfileKey))
-            {
-                filteredList.add(student);
-                names.add(student.get("name"));
-            }
-        }
-        studentList = filteredList;
+        String query = filterEditText.getText().toString();
+        List<Map<String, String>> baseList = dataManager.getStudentsByDeptAndSemester(department, semester);
+        hasCachedProfiles = !baseList.isEmpty();
+        allResults = SearchUtils.filterProfiles(baseList, query, currentUserProfileKey);
+        shownCount = 0;
         adapter.clear();
-        adapter.addAll(names);
-        adapter.notifyDataSetChanged();
-        if (names.isEmpty())
+        showNextPage();
+        if (allResults.isEmpty())
         {
+            loadMoreButton.setVisibility(android.view.View.GONE);
             Toast.makeText(this, "No students found", Toast.LENGTH_SHORT).show();
         }
+    }
+    private void showNextPage()
+    {
+        if (allResults.isEmpty()) {
+            loadMoreButton.setVisibility(android.view.View.GONE);
+            return;
+        }
+        int end = SearchUtils.nextPageEnd(shownCount, allResults.size(), PAGE_SIZE);
+        for (int i = shownCount; i < end; i++) {
+            adapter.add(SearchUtils.displayLabel(allResults.get(i)));
+        }
+        shownCount = end;
+        adapter.notifyDataSetChanged();
+        loadMoreButton.setVisibility(SearchUtils.hasMore(shownCount, allResults.size()) ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 }

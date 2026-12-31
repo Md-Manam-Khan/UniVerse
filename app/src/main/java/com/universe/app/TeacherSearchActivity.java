@@ -1,8 +1,11 @@
 package com.universe.app;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -13,13 +16,18 @@ public class TeacherSearchActivity extends BaseActivity
 {
     private Spinner departmentSpinner;
     private Spinner designationSpinner;
+    private EditText filterEditText;
     private ListView teacherListView;
+    private Button loadMoreButton;
     private LocalDataManager dataManager;
     private FirebaseManager firebaseManager;
-    private List<Map<String, String>> teacherList;
+    private List<Map<String, String>> allResults;
     private ArrayAdapter<String> adapter;
     private String currentUserName;
     private String currentUserProfileKey;
+    private int shownCount;
+    private boolean hasCachedProfiles;
+    private static final int PAGE_SIZE = 20;
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -33,10 +41,12 @@ public class TeacherSearchActivity extends BaseActivity
         }
         dataManager = new LocalDataManager(this);
         firebaseManager = new FirebaseManager();
-        teacherList = new ArrayList<>();
+        allResults = new ArrayList<>();
         departmentSpinner = findViewById(R.id.departmentSpinner);
         designationSpinner = findViewById(R.id.designationSpinner);
+        filterEditText = findViewById(R.id.filterEditText);
         teacherListView = findViewById(R.id.teacherListView);
+        loadMoreButton = findViewById(R.id.loadMoreButton);
         Button seeButton = findViewById(R.id.seeButton);
         ArrayAdapter<String> deptAdapter = new ArrayAdapter<>(this,
                 R.layout.spinner_item,
@@ -51,8 +61,26 @@ public class TeacherSearchActivity extends BaseActivity
         adapter = new ArrayAdapter<>(this, R.layout.list_item_bold, R.id.listItemText, new ArrayList<>());
         teacherListView.setAdapter(adapter);
         seeButton.setOnClickListener(v -> searchTeachers());
+        loadMoreButton.setOnClickListener(v -> showNextPage());
+        filterEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (hasCachedProfiles) {
+                    runSearch();
+                }
+            }
+        });
         teacherListView.setOnItemClickListener((parent, view, position, id) -> {
-            Map<String, String> teacher = teacherList.get(position);
+            if (position >= allResults.size()) {
+                return;
+            }
+            Map<String, String> teacher = allResults.get(position);
             Intent intent = new Intent(TeacherSearchActivity.this, ProfileActivity.class);
             intent.putExtra("userType", getIntent().getStringExtra("userType"));
             intent.putExtra("name", teacher.get("name"));
@@ -84,24 +112,31 @@ public class TeacherSearchActivity extends BaseActivity
     {
         String department = departmentSpinner.getSelectedItem().toString();
         String designation = designationSpinner.getSelectedItem().toString();
-        teacherList = dataManager.getTeachersByDeptAndDesignation(department, designation);
-        List<String> names = new ArrayList<>();
-        List<Map<String, String>> filteredList = new ArrayList<>();
-        for (Map<String, String> teacher : teacherList)
-        {
-            String teacherKey = teacher.get("key");
-            if (currentUserProfileKey == null || !teacherKey.equals(currentUserProfileKey)) {
-                filteredList.add(teacher);
-                names.add(teacher.get("name"));
-            }
-        }
-        teacherList = filteredList;
+        String query = filterEditText.getText().toString();
+        List<Map<String, String>> baseList = dataManager.getTeachersByDeptAndDesignation(department, designation);
+        hasCachedProfiles = !baseList.isEmpty();
+        allResults = SearchUtils.filterProfiles(baseList, query, currentUserProfileKey);
+        shownCount = 0;
         adapter.clear();
-        adapter.addAll(names);
-        adapter.notifyDataSetChanged();
-        if (names.isEmpty())
+        showNextPage();
+        if (allResults.isEmpty())
         {
+            loadMoreButton.setVisibility(android.view.View.GONE);
             Toast.makeText(this, "No teachers found", Toast.LENGTH_SHORT).show();
         }
+    }
+    private void showNextPage()
+    {
+        if (allResults.isEmpty()) {
+            loadMoreButton.setVisibility(android.view.View.GONE);
+            return;
+        }
+        int end = SearchUtils.nextPageEnd(shownCount, allResults.size(), PAGE_SIZE);
+        for (int i = shownCount; i < end; i++) {
+            adapter.add(SearchUtils.displayLabel(allResults.get(i)));
+        }
+        shownCount = end;
+        adapter.notifyDataSetChanged();
+        loadMoreButton.setVisibility(SearchUtils.hasMore(shownCount, allResults.size()) ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 }

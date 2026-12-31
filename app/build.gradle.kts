@@ -7,7 +7,6 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
-// Load private signing configuration from outside the project.
 val keystorePropertiesFile = File(
     System.getProperty("user.home"),
     ".android/universe-keystore.properties"
@@ -56,7 +55,6 @@ android {
             "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Configure release signing only when local credentials are available.
     if (signingPropertiesAvailable) {
         signingConfigs {
             create("release") {
@@ -113,7 +111,6 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
 }
 
-// Never allow an unsigned release APK to be packaged.
 tasks.configureEach {
     if (name == "packageRelease") {
         doFirst {

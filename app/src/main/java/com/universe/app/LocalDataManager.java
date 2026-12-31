@@ -16,6 +16,7 @@ public class LocalDataManager {
     private static final String PREFS_NAME = "BAUSTAppData";
     private static final String KEY_NOTICES = "notices";
     private static final String KEY_PROFILES = "profiles";
+    private static final String KEY_MESSAGES_PREFIX = "messages_";
 
     private SharedPreferences prefs;
 
@@ -66,7 +67,7 @@ public class LocalDataManager {
         }
     }
 
-    public void updateProfile(String profileKey, String name, String story) {
+    public void updateProfile(String profileKey, String name, String story, String userId, String photo) {
         try {
             JSONArray profiles = getProfilesArray();
             JSONArray updatedProfiles = new JSONArray();
@@ -75,6 +76,8 @@ public class LocalDataManager {
                 if (profile.optString("id", "").equals(profileKey)) {
                     profile.put("name", name);
                     profile.put("story", story);
+                    profile.put("userId", userId == null ? "" : userId);
+                    profile.put("photo", photo == null ? "" : photo);
                 }
                 updatedProfiles.put(profile);
             }
@@ -94,8 +97,13 @@ public class LocalDataManager {
                     result.put("name", profile.optString("name", ""));
                     result.put("story", profile.optString("story", ""));
                     result.put("userType", profile.optString("userType", ""));
+                    result.put("department", profile.optString("department", ""));
+                    result.put("designation", profile.optString("designation", ""));
+                    result.put("semester", profile.optString("semester", ""));
                     result.put("userId", profile.optString("userId", ""));
                     result.put("email", profile.optString("email", ""));
+                    result.put("photo", profile.optString("photo", ""));
+                    result.put("id", profile.optString("id", ""));
                     return result;
                 }
             }
@@ -118,6 +126,7 @@ public class LocalDataManager {
                     teacher.put("name", profile.optString("name", ""));
                     teacher.put("story", profile.optString("story", ""));
                     teacher.put("userId", profile.optString("userId", ""));
+                    teacher.put("photo", profile.optString("photo", ""));
                     teacher.put("key", profile.optString("id", ""));
                     result.add(teacher);
                 }
@@ -141,6 +150,7 @@ public class LocalDataManager {
                     student.put("name", profile.optString("name", ""));
                     student.put("story", profile.optString("story", ""));
                     student.put("userId", profile.optString("userId", ""));
+                    student.put("photo", profile.optString("photo", ""));
                     student.put("key", profile.optString("id", ""));
                     result.add(student);
                 }
@@ -153,24 +163,83 @@ public class LocalDataManager {
 
     public void importProfiles(List<Map<String, String>> profiles) {
         try {
-            JSONArray arr = new JSONArray();
+            JSONArray existing = getProfilesArray();
+            List<JSONObject> merged = new ArrayList<>();
+            Map<String, Integer> indexById = new HashMap<>();
+            for (int i = 0; i < existing.length(); i++) {
+                JSONObject profile = existing.getJSONObject(i);
+                indexById.put(profile.optString("id", ""), merged.size());
+                merged.add(profile);
+            }
             for (Map<String, String> p : profiles) {
                 JSONObject o = new JSONObject();
-                o.put("name", p.get("name"));
-                o.put("story", p.get("story"));
-                o.put("department", p.get("department"));
-                o.put("userType", p.get("userType"));
-                o.put("designation", p.get("designation"));
-                o.put("semester", p.get("semester"));
+                o.put("name", p.get("name") == null ? "" : p.get("name"));
+                o.put("story", p.get("story") == null ? "" : p.get("story"));
+                o.put("department", p.get("department") == null ? "" : p.get("department"));
+                o.put("userType", p.get("userType") == null ? "" : p.get("userType"));
+                o.put("designation", p.get("designation") == null ? "" : p.get("designation"));
+                o.put("semester", p.get("semester") == null ? "" : p.get("semester"));
                 o.put("userId", p.get("userId") == null ? "" : p.get("userId"));
                 o.put("email", p.get("email") == null ? "" : p.get("email"));
-                o.put("id", p.get("id"));
-                arr.put(o);
+                o.put("photo", p.get("photo") == null ? "" : p.get("photo"));
+                String id = p.get("id") == null ? "" : p.get("id");
+                o.put("id", id);
+                Integer position = indexById.get(id);
+                if (position == null) {
+                    indexById.put(id, merged.size());
+                    merged.add(o);
+                } else {
+                    merged.set(position, o);
+                }
+            }
+            JSONArray arr = new JSONArray();
+            for (JSONObject profile : merged) {
+                arr.put(profile);
             }
             prefs.edit().putString(KEY_PROFILES, arr.toString()).apply();
         } catch (JSONException e) {
             e.printStackTrace();
         }
+    }
+
+    public void saveMessages(String conversationKey, List<Map<String, String>> messages) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (Map<String, String> m : MessageCache.prepareForCache(messages)) {
+                JSONObject o = new JSONObject();
+                o.put("sender", m.get("sender"));
+                o.put("senderKey", m.get("senderKey"));
+                o.put("message", m.get("message"));
+                o.put("type", m.get("type"));
+                o.put("fileName", m.get("fileName"));
+                arr.put(o);
+            }
+            prefs.edit().putString(KEY_MESSAGES_PREFIX + conversationKey, arr.toString()).apply();
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public List<Map<String, String>> getMessages(String conversationKey) {
+        List<Map<String, String>> result = new ArrayList<>();
+        String json = prefs.getString(KEY_MESSAGES_PREFIX + conversationKey, "[]");
+        try {
+            JSONArray arr = new JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Map<String, String> m = new HashMap<>();
+                m.put("sender", o.optString("sender", ""));
+                m.put("senderKey", o.optString("senderKey", ""));
+                m.put("message", o.optString("message", ""));
+                m.put("type", o.optString("type", ""));
+                m.put("fileName", o.optString("fileName", ""));
+                m.put("data", "");
+                result.add(m);
+            }
+        } catch (JSONException e) {
+            return result;
+        }
+        return result;
     }
 
     private JSONArray getProfilesArray() {

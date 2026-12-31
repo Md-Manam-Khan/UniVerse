@@ -65,6 +65,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/studentPasswordEditText" />
 
+    <Button
+        android:id="@+id/resetPasswordButton"
+        style="@style/UniVerseButton.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Forgot Password?"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/studentEnterButton" />
+
     <Switch
         android:id="@+id/darkModeSwitch"
         android:layout_width="wrap_content"
@@ -76,6 +87,6 @@
         android:thumbTint="?attr/roleColor"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/studentEnterButton" />
+        app:layout_constraintTop_toBottomOf="@+id/resetPasswordButton" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

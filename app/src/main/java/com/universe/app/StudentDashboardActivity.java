@@ -23,15 +23,26 @@ public class StudentDashboardActivity extends BaseActivity
         }
         Button logoutButton = findViewById(R.id.logoutButton);
         Button profileButton = findViewById(R.id.profileButton);
+        Button groupsButton = findViewById(R.id.groupsButton);
         Button teacherButton = findViewById(R.id.teacherButton);
         Button studentButton = findViewById(R.id.studentButton);
         TextView messageNotificationBox = findViewById(R.id.messageNotificationBox);
+        if (android.os.Build.VERSION.SDK_INT >= 33)
+        {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
         FirebaseManager firebaseManager = new FirebaseManager();
+        final String[] lastNotifiedSender = {null};
         firebaseManager.listenForLatestIncomingMessage(profileKey, (senderName, messageText) -> {
             if (senderName != null)
             {
                 messageNotificationBox.setVisibility(android.view.View.VISIBLE);
                 messageNotificationBox.setText(senderName + " texted you");
+                if (!senderName.equals(lastNotifiedSender[0]))
+                {
+                    lastNotifiedSender[0] = senderName;
+                    NotificationHelper.showMessageNotification(this, senderName);
+                }
             }
         });
         logoutButton.setOnClickListener(v -> {
@@ -45,6 +56,12 @@ public class StudentDashboardActivity extends BaseActivity
             Intent intent = new Intent(StudentDashboardActivity.this, ProfileEditActivity.class);
             intent.putExtra("profileKey", profileKey);
             intent.putExtra("userType", "Student");
+            startActivity(intent);
+        });
+        groupsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(StudentDashboardActivity.this, GroupsActivity.class);
+            intent.putExtra("userType", "Student");
+            intent.putExtra("currentUserName", studentName);
             startActivity(intent);
         });
         teacherButton.setOnClickListener(v -> {
