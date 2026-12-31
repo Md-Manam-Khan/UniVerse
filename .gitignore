@@ -31,3 +31,6 @@ Desktop.ini
 *.temp
 *.bak
 *~
+/sembleRelease
+/.cloud-attachments/
+/.freebuff/

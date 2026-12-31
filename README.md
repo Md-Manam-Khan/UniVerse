@@ -195,6 +195,7 @@ AI tools were used during development as supporting tools:
 * **Cursor AI** was used to fix Java bugs.
 * **Claude** was used to identify security bugs.
 * **Freebuff** was used to implement authentication.
+* **ChatGPT** and **GROK** were also used with the above tools to find out which updates to do next.
 
 The final application structure, features, UI/UX decisions, and project direction were developed as part of the project work.
 
